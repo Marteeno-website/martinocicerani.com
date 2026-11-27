@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /tools/
+Disallow: /grazie/
+Disallow: /en/thanks/
+Sitemap: https://www.martinocicerani.com/sitemap.xml
