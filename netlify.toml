@@ -2,13 +2,6 @@
   publish = "."
   command = "python3 tools/build.py"
 
-# il dominio senza www va su www (lo gestisce anche Netlify, qui per sicurezza)
-[[redirects]]
-  from = "https://martinocicerani.com/*"
-  to = "https://www.martinocicerani.com/:splat"
-  status = 301
-  force = true
-
 [[headers]]
   for = "/*"
   [headers.values]
