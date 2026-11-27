@@ -1,296 +1,274 @@
 #!/usr/bin/env python3
-"""Genera index.html (IT) e en/index.html (EN) da un unico set di dati.
-Uso: python3 tools/build.py  (dalla radice del repo)"""
-import html, json, os
+"""Genera tutte le pagine HTML (IT/EN) e la sitemap.
+Testi e progetti: tools/content.py · Testi legali: tools/legal.py
+Uso: python3 tools/build.py  (dalla radice del repo; Netlify lo esegue a ogni deploy)"""
+import html, json, os, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from content import (SITE, EMAIL, LINKEDIN, GITHUB, CATS, PROJECTS, EXPERIENCE, EDUCATION, T,  # noqa: E402
+                     TAGS, TERMINAL, FEATURED, LABELS, CREDS, CREDS_EN, STEPS, FAQ)
+import legal  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SITE = "https://www.martinocicerani.com"
+e = html.escape
+
+# pagine equivalenti nelle due lingue (per selettore lingua e hreflang)
+PAGES = {
+    "home": {"it": "/", "en": "/en/"},
+    "cv": {"it": "/cv/", "en": "/en/cv/"},
+    "privacy": {"it": "/privacy/", "en": "/en/privacy/"},
+    "cookie": {"it": "/cookie/", "en": "/en/cookies/"},
+    "thanks": {"it": "/grazie/", "en": "/en/thanks/"},
+}
 
 CRANE = ('<svg class="crane" width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="currentColor" '
          'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
          '<path d="M9 31V5"/><path d="M5 31h10"/><path d="M9 5l20 4H9"/><path d="M9 5l-4 4h4"/>'
          '<path d="M9 11l4-2M9 17l4-2M9 23l4-2"/><path d="M25 9v8"/><rect x="22" y="17" width="6" height="5" rx="1"/></svg>')
 
-CATS = {
-    "it": {"all": "Tutti", "web": "Web app", "siti": "Siti", "tool": "Tool & AI", "giochi": "Giochi", "mkt": "Marketing"},
-    "en": {"all": "All", "web": "Web apps", "siti": "Websites", "tool": "Tools & AI", "giochi": "Games", "mkt": "Marketing"},
+# Imposta la vista prima del rendering (niente "flash"): ?view=c|r|t oppure scelta salvata; altrimenti mostra la scelta iniziale.
+VIEW_BOOT = ("<script>(function(){var d=document.documentElement,v=null,m={cliente:'c',client:'c',recruiter:'r',hr:'r',tutto:'t',all:'t',c:'c',r:'r',t:'t'};"
+             "try{var q=new URLSearchParams(location.search).get('view');if(q&&m[q]){v=m[q];localStorage.setItem('mc-view',v);}"
+             "else{v=localStorage.getItem('mc-view');}}catch(x){}"
+             "if(v!=='c'&&v!=='r'&&v!=='t'){v='t';d.setAttribute('data-gate','1');}d.setAttribute('data-view',v);d.classList.add('js');})();</script>")
+
+ICONS = {
+    "web": '<path d="M4 6h24v18H4z"/><path d="M4 11h24M9 15h8M9 19h12"/>',
+    "siti": '<circle cx="16" cy="16" r="11"/><path d="M5 16h22M16 5c4 4 4 18 0 22M16 5c-4 4-4 18 0 22"/>',
+    "tool": '<path d="M5 8l6 6-6 6M14 22h12"/>',
+    "giochi": '<rect x="4" y="10" width="24" height="13" rx="6"/><path d="M10 14v5M7.5 16.5h5"/><circle cx="21" cy="15" r="1"/><circle cx="23" cy="18" r="1"/>',
+    "mkt": '<path d="M6 25V15M12 25V9M18 25v-7M24 25V5"/>',
+    "maker": '<rect x="8" y="8" width="16" height="16" rx="2"/><path d="M12 4v4M20 4v4M12 24v4M20 24v4M4 12h4M4 20h4M24 12h4M24 20h4"/>',
 }
 
-# c, url, stack, {it: (titolo, descrizione, stato, cta), en: (...)}
-PROJECTS = [
-    ("web", "https://ilcapodannodinainggolan.com/?guest&lang={lang}", "Supabase · GitHub Pages · PWA", {
-        "it": ("Il Capodanno di Nainggolan", "Web app full-stack per una lega di calcio amatoriale (circa 60 giocatori): classifiche, voti reciproci, statistiche e fantacalcio interno. Ruoli presidente, giocatore e ospite.", "In uso", "Entra come ospite"),
-        "en": ("Il Capodanno di Nainggolan", "Full-stack web app for an amateur football league (about 60 players): standings, peer ratings, stats and an in-house fantasy league. President, player and guest roles.", "Live", "Enter as guest")}),
-    ("siti", "https://holidayhouse-terrazzagalba.com/", "HTML/CSS/JS · Netlify · JSON-LD", {
-        "it": ("Terrazza Galba", "Sito bilingue della casa vacanze che gestisco a Terracina: galleria, recensioni, mappa, SEO con dati strutturati e Search Console.", "Online", "Vedi il sito"),
-        "en": ("Terrazza Galba", "Bilingual website for the holiday home I manage in Terracina: gallery, reviews, map, SEO with structured data and Search Console.", "Live", "Visit the site")}),
-    ("siti", "https://holidayhouse-terrazzagalba.com/guida-ospiti", "HTML/JS · Netlify", {
-        "it": ("Guida ospiti Terrazza Galba", "Sito/app per gli ospiti: wifi, raccolta differenziata, check-out, guida della casa e della città.", "Online", "Apri la guida"),
-        "en": ("Terrazza Galba guest guide", "Site/app for guests: wifi, recycling, check-out, house and city guide.", "Live", "Open the guide")}),
-    ("tool", "https://cartesio89.github.io/traq-av/", "Audit framework", {
-        "it": ("TRAQ+AV", "Tool di audit SEO con dettaglio GEO, l'ottimizzazione per i motori di risposta AI.", "In sviluppo", "Apri"),
-        "en": ("TRAQ+AV", "SEO audit tool with a GEO focus: optimisation for AI answer engines.", "In development", "Open")}),
-    ("tool", "https://job-application-assistant-v2.netlify.app/", "Netlify Functions · Claude API · Chrome", {
-        "it": ("Job Application Assistant", "Estrazione degli annunci, tracciamento candidature, CV su misura da 19+ template ed estensione Chrome per LinkedIn. Circa 2.700 righe.", "Online", "Apri"),
-        "en": ("Job Application Assistant", "Job post extraction, application tracking, tailored CVs from 19+ templates and a Chrome extension for LinkedIn. About 2,700 lines.", "Live", "Open")}),
-    ("web", "https://cartesio89.github.io/Moneymanager-demo/", "IndexedDB · Supabase RLS", {
-        "it": ("Money Track", "Gestione delle spese personali arrivata alla versione 6.3: archivio locale e sincronizzazione cloud con sicurezza a livello di riga.", "Demo ospite", "Prova la demo"),
-        "en": ("Money Track", "Personal finance tracker now at version 6.3: local storage and cloud sync with row-level security.", "Public demo", "Try the demo")}),
-    ("web", "https://cartesio89.github.io/documenti-casa-demo/", "PWA · Service Worker", {
-        "it": ("Documenti di casa", "Archivio di fatture, contratti e bollette che funziona offline e si sincronizza quando torna la rete.", "Demo ospite", "Prova la demo"),
-        "en": ("Home documents", "Archive for bills, contracts and invoices that works offline and syncs when the connection returns.", "Demo", "Try the demo")}),
-    ("tool", "https://image-resizer-mrmarteeno.netlify.app/", "React · Tailwind · Canvas", {
-        "it": ("Image Resizer", "Adatta i creativi ai formati delle piattaforme sotto i 500 KB, tutto nel browser.", "Online", "Apri"),
-        "en": ("Image Resizer", "Fits creatives to platform formats under 500 KB, entirely in the browser.", "Live", "Open")}),
-    ("tool", "https://cartesio89.github.io/qr-generator/", "HTML/JS", {
-        "it": ("QR Code Generator", "Generatore di codici QR nel browser.", "Online", "Apri"),
-        "en": ("QR Code Generator", "In-browser QR code generator.", "Live", "Open")}),
-    ("giochi", "https://cartesio89.github.io/Klondike-rush-Boradgame-demo/", "HTML · Monte Carlo", {
-        "it": ("Klondike Rush", "Gioco da tavolo bilanciato con una simulazione Monte Carlo invece che a intuito. Demo digitale.", "Demo", "Apri la demo"),
-        "en": ("Klondike Rush", "Board game balanced with a Monte Carlo simulation rather than by gut feeling. Digital demo.", "Demo", "Open the demo")}),
-    ("giochi", "https://claude.ai/artifact/QTwJ6WgowaGo53vMKhziYW", "Claude artifact", {
-        "it": ("Gioco Tamagotchi", "Pet game con un dinosauro da accudire, rifinito in più versioni. Richiede login Claude.", "Prototipo", "Gioca"),
-        "en": ("Tamagotchi game", "Pet game with a dinosaur to look after, refined over several versions. Requires a Claude login.", "Prototype", "Play")}),
-    ("mkt", "https://cartesio89.github.io/piani-comunicazione/patarock/", "Piano di comunicazione", {
-        "it": ("Campagna digital Wacko’s", "Campagna social per uno snack rivolta alla Gen Z: obiettivi, KPI, concept, timeline organica e paid, budget.", "Online", "Apri"),
-        "en": ("Wacko’s digital campaign", "Gen Z social campaign for a snack brand: objectives, KPIs, concepts, organic and paid timeline, budget.", "Live", "Open")}),
-    ("mkt", "https://cartesio89.github.io/piani-comunicazione/slamp/", "Piano di comunicazione", {
-        "it": ("Slamp — luxury design", "Piano di marketing e comunicazione: competitor, SWOT, personas, calendario editoriale, KPI, budget.", "Online", "Apri"),
-        "en": ("Slamp — luxury design", "Marketing and communication plan: competitors, SWOT, personas, editorial calendar, KPIs, budget.", "Live", "Open")}),
-]
 
-T = {
- "it": {
-  "lang": "it", "path": "/", "other": "/en/", "other_label": "EN",
-  "title": "Martino Cicerani — Web app, siti e automazioni AI",
-  "desc": "Portfolio di Martino Cicerani: web app, siti e automazioni AI sviluppati guidando modelli IA end-to-end. Progetti, servizi e contatti.",
-  "badge": "Sito in allestimento",
-  "nav": [("#progetti", "Progetti"), ("#servizi", "Servizi"), ("#profilo", "Chi sono"), ("#articoli", "Articoli"), ("#oltre", "Oltre il codice")],
-  "cta": "Richiedi un preventivo",
-  "eyebrow": "Sistemi AI · Web app · Siti su misura",
-  "h1": "Costruisco software che lavora mentre tu fai altro.",
-  "lead": "Sono Martino Cicerani, lavoro nel digital marketing. Parto da un problema reale e costruisco lo strumento che serve, guidando lo sviluppo con l'AI: dall'app per una lega di 60 giocatori alle demo di giochi da tavolo.",
-  "path_hr": ("Recruiter / HR", "Vedi profilo e CV"), "path_biz": ("Aziende / professionisti", "Mi serve un sito"),
-  "stat1": ("13", "progetti consultabili online"), "stat2": ("60", "utenti reali sull'app calcetto"),
-  "stack": "Stack che uso",
-  "port_eyebrow": "Portfolio", "port_h": "Progetti",
-  "port_intro": "Selezione di progetti sviluppati in autonomia guidando modelli IA end-to-end.",
-  "notes": ("https://cartesio89.github.io/note-cv/it.html", "Note e commenti"),
-  "github": "Tutto il codice su GitHub",
-  "srv_eyebrow": "Servizi", "srv_h": "Il tuo sito, fatto da chi li costruisce davvero.",
-  "srv_p": "Siti veloci, bilingue, ottimizzati per Google, con costi di hosting minimi. Tu mi dai i contenuti, io consegno un link funzionante.",
-  "srv_note": "I servizi a pagamento partiranno con l'apertura della Partita IVA. Puoi già scrivermi per un primo confronto.",
-  "packs": [
-   ("Sito vetrina", ["Fino a 5 sezioni", "Bilingue IT/EN", "SEO base e Google Maps", "Form contatti e WhatsApp"], False),
-   ("Web app su misura", ["Login e area riservata", "Database con sicurezza per riga", "Classifiche, prenotazioni, gestionali", "Pannello admin"], True),
-   ("Automazione AI", ["Agenti per contenuti social", "Email e documenti automatici", "Approvazione umana sempre", "Costi API sotto controllo"], False)],
-  "price": "Su preventivo", "popular": "Più richiesto",
-  "case_label": "Case study · la casa vacanze che gestisco", "case_h": "Terrazza Galba — Terracina",
-  "case_p": "Sito bilingue con galleria, recensioni, mappa, contatto WhatsApp e Airbnb, più una guida digitale per gli ospiti. SEO on-page con dati strutturati, sitemap e Search Console; contenuti separati dal codice; 29 immagini ottimizzate.",
-  "case_links": ("Vedi il sito", "Ne voglio uno così"),
-  "prof_eyebrow": "Per recruiter", "prof_h": "Il profilo in 30 secondi",
-  "prof_p": "Lavoro nel digital marketing (SEO, dati strutturati, formati creativi) e costruisco strumenti guidando l'AI: definisco requisiti e regole, testo, correggo e itero. Non scrivo il codice a mano, e lo dico apertamente.",
-  "prof_btn": ("Note sui progetti", "GitHub"),
-  "skills_h": "Competenze",
-  "skills": ["Prompt engineering", "Agenti AI", "Automazioni", "PWA e offline-first", "Privacy by design (RLS)", "SEO e dati strutturati", "GEO / AI search", "Piani di comunicazione", "Social media"],
-  "method_h": "Come lavoro",
-  "method": ["Parto da un problema reale, non dalla tecnologia.", "Tengo separati dati reali e demo pubbliche.", "Porto i progetti oltre il prototipo, versione dopo versione.", "Bilancio con i numeri quando posso (es. Monte Carlo)."],
-  "art_eyebrow": "Articoli", "art_h": "News tech e AI",
-  "art_p": "In arrivo: una selezione di notizie su AI e strumenti digitali, pubblicata qui e su LinkedIn ogni 2-3 giorni.",
-  "art_empty": "Primi articoli in preparazione.",
-  "oltre_eyebrow": "A 360 gradi", "oltre_h": "Oltre il codice",
-  "oltre": [("Calcetto", "Co-presidente di un gruppo di circa 60 giocatori. L'app che usiamo l'ho costruita io."),
-            ("Giochi da tavolo", "Ne progetto di miei e li bilancio con le simulazioni. Gioco a Magic: Commander."),
-            ("Maker", "Programmo un robot Arduino guidato dal telefono via Bluetooth."),
-            ("Casa vacanze", "Gestisco Terrazza Galba a Terracina: sito, guida ospiti e recensioni.")],
-  "ct_h": "Parliamone.", "ct_p": "Rispondo entro 48 ore.",
-  "ct_reason": "Ti contatto per", "reasons": [("lavoro", "Opportunità di lavoro"), ("sito", "Un sito o una web app"), ("ai", "Un'automazione AI")],
-  "f_name": "Nome", "f_email": "Email", "f_msg": "Messaggio", "f_send": "Invia",
-  "f_privacy": "Usando questo modulo accetti che i dati vengano usati solo per risponderti.",
-  "foot": "© 2026 Martino Cicerani · Partita IVA in arrivo",
-  "thanks_h": "Messaggio inviato", "thanks_p": "Grazie, ti rispondo entro 48 ore.", "back": "Torna al sito",
- },
- "en": {
-  "lang": "en", "path": "/en/", "other": "/", "other_label": "IT",
-  "title": "Martino Cicerani — Web apps, websites and AI automation",
-  "desc": "Martino Cicerani's portfolio: web apps, websites and AI automation built by guiding AI models end-to-end. Projects, services and contact.",
-  "badge": "Under construction",
-  "nav": [("#progetti", "Projects"), ("#servizi", "Services"), ("#profilo", "About"), ("#articoli", "Articles"), ("#oltre", "Beyond code")],
-  "cta": "Request a quote",
-  "eyebrow": "AI systems · Web apps · Custom websites",
-  "h1": "I build software that works while you do something else.",
-  "lead": "I'm Martino Cicerani and I work in digital marketing. I start from a real problem and build the tool it needs, guiding development with AI: from an app for a 60-player league to board game demos.",
-  "path_hr": ("Recruiters / HR", "See profile and CV"), "path_biz": ("Businesses / professionals", "I need a website"),
-  "stat1": ("13", "projects you can open online"), "stat2": ("60", "real users on the football app"),
-  "stack": "Stack I use",
-  "port_eyebrow": "Portfolio", "port_h": "Projects",
-  "port_intro": "Selection of projects developed independently by guiding AI models end-to-end.",
-  "notes": ("https://cartesio89.github.io/note-cv/en.html", "Additional notes"),
-  "github": "All the code on GitHub",
-  "srv_eyebrow": "Services", "srv_h": "Your website, built by someone who actually builds them.",
-  "srv_p": "Fast, bilingual, Google-ready websites with minimal hosting costs. You give me the content, I deliver a working link.",
-  "srv_note": "Paid services will start once my VAT registration is open. You can already write to me for a first chat.",
-  "packs": [
-   ("Showcase website", ["Up to 5 sections", "Bilingual IT/EN", "Basic SEO and Google Maps", "Contact form and WhatsApp"], False),
-   ("Custom web app", ["Login and private area", "Database with row-level security", "Rankings, bookings, management tools", "Admin panel"], True),
-   ("AI automation", ["Agents for social content", "Automated emails and documents", "Always a human approval step", "API costs under control"], False)],
-  "price": "On quote", "popular": "Most requested",
-  "case_label": "Case study · the holiday home I manage", "case_h": "Terrazza Galba — Terracina",
-  "case_p": "Bilingual website with gallery, reviews, map, WhatsApp and Airbnb contact, plus a digital guest guide. On-page SEO with structured data, sitemap and Search Console; content separated from code; 29 optimised images.",
-  "case_links": ("Visit the site", "I want one like this"),
-  "prof_eyebrow": "For recruiters", "prof_h": "My profile in 30 seconds",
-  "prof_p": "I work in digital marketing (SEO, structured data, creative formats) and build tools by guiding AI: I set requirements and rules, test, fix and iterate. I don't write the code by hand, and I say so openly.",
-  "prof_btn": ("Project notes", "GitHub"),
-  "skills_h": "Skills",
-  "skills": ["Prompt engineering", "AI agents", "Automation", "PWA and offline-first", "Privacy by design (RLS)", "SEO and structured data", "GEO / AI search", "Communication plans", "Social media"],
-  "method_h": "How I work",
-  "method": ["I start from a real problem, not from the technology.", "I keep real data and public demos separate.", "I take projects past the prototype, version after version.", "I balance with numbers when I can (e.g. Monte Carlo)."],
-  "art_eyebrow": "Articles", "art_h": "Tech and AI news",
-  "art_p": "Coming soon: a selection of news on AI and digital tools, published here and on LinkedIn every 2-3 days.",
-  "art_empty": "First articles in the works.",
-  "oltre_eyebrow": "The full picture", "oltre_h": "Beyond code",
-  "oltre": [("Football", "Co-president of a group of about 60 players. I built the app we use."),
-            ("Board games", "I design my own and balance them with simulations. I play Magic: Commander."),
-            ("Maker", "I program an Arduino robot driven from my phone over Bluetooth."),
-            ("Holiday home", "I manage Terrazza Galba in Terracina: website, guest guide and reviews.")],
-  "ct_h": "Let's talk.", "ct_p": "I reply within 48 hours.",
-  "ct_reason": "I'm getting in touch about", "reasons": [("lavoro", "A job opportunity"), ("sito", "A website or web app"), ("ai", "An AI automation")],
-  "f_name": "Name", "f_email": "Email", "f_msg": "Message", "f_send": "Send",
-  "f_privacy": "By using this form you agree that your data is used only to reply to you.",
-  "foot": "© 2026 Martino Cicerani · VAT number coming soon",
-  "thanks_h": "Message sent", "thanks_p": "Thanks, I'll reply within 48 hours.", "back": "Back to the site",
- },
-}
-
-e = html.escape
-
-
-def head(t, page_path, title, desc, prefix):
+def head(lang, key, title, desc, noindex=False, boot=False):
+    path = PAGES[key][lang]
+    alt = "".join(f'<link rel="alternate" hreflang="{l}" href="{SITE}{PAGES[key][l]}">' for l in ("it", "en"))
     return f"""<!doctype html>
-<html lang="{t['lang']}">
+<html lang="{lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+{'<meta name="robots" content="noindex">' if noindex else ''}
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
-<link rel="canonical" href="{SITE}{page_path}">
-<link rel="alternate" hreflang="it" href="{SITE}/">
-<link rel="alternate" hreflang="en" href="{SITE}/en/">
-<link rel="alternate" hreflang="x-default" href="{SITE}/">
+<link rel="canonical" href="{SITE}{path}">
+{alt}<link rel="alternate" hreflang="x-default" href="{SITE}{PAGES[key]['it']}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
-<meta property="og:url" content="{SITE}{page_path}">
-<meta property="og:locale" content="{'it_IT' if t['lang']=='it' else 'en_GB'}">
+<meta property="og:url" content="{SITE}{path}">
+<meta property="og:locale" content="{'it_IT' if lang == 'it' else 'en_GB'}">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/style.css">
+{VIEW_BOOT if boot else ''}
 </head>"""
 
 
-def header(t, prefix):
-    nav = "".join(f'<a href="{h}">{e(l)}</a>' for h, l in t["nav"])
+def header(lang, key):
+    t = T[lang]
+    home = key == "home"
+    base = "" if home else t["root"]
+    nav = "".join(f'<a href="{base}{h}" data-modes="{m}">{e(l)}</a>' for h, l, m in t["nav"])
+    langs = "".join(
+        f'<a href="{PAGES[key][l]}" hreflang="{l}" lang="{l}"{" aria-current=\"true\"" if l == lang else ""}>{l.upper()}</a>'
+        for l in ("it", "en"))
+    views = ""
+    if home:
+        btns = "".join(f'<button type="button" class="view-btn" data-set-view="{v}" aria-pressed="false">{e(l)}</button>'
+                       for v, l in t["views"])
+        views = f'<div class="views" role="group" aria-label="{e(t["view_label"])}"><span class="views-label">{e(t["view_label"])}</span>{btns}</div>'
     return f"""<header class="site-header">
-<nav class="wrap nav" aria-label="Principale">
+<div class="wrap nav">
 <div class="brand-wrap">
-<a class="brand" href="{t['path']}">{CRANE}<span>martinocicerani</span></a>
+<a class="brand" href="{t['root']}">{CRANE}<span>martinocicerani</span></a>
 <span class="badge">{e(t['badge'])}</span>
 </div>
-<div class="nav-links">{nav}</div>
-<div class="lang" role="group" aria-label="Lingua / Language">
-<a href="/" {'aria-current="true"' if t['lang']=='it' else ''} hreflang="it" lang="it">IT</a>
-<a href="/en/" {'aria-current="true"' if t['lang']=='en' else ''} hreflang="en" lang="en">EN</a>
+<nav class="nav-links" aria-label="{'Sezioni' if lang == 'it' else 'Sections'}">{nav}</nav>
+{views}
+<div class="lang" role="group" aria-label="Lingua / Language">{langs}</div>
+<a class="btn btn-dark nav-cta" href="{base}#contatti">{e(t['cta'])}</a>
 </div>
-<a class="btn btn-dark" href="#contatti">{e(t['cta'])}</a>
-</nav>
 </header>"""
 
 
-def page(lang):
+def footer(lang):
     t = T[lang]
-    prefix = "" if lang == "it" else "../"
+    links = "".join(f'<a href="{h}">{e(l)}</a>' for h, l in t["foot_links"])
+    return f"""<footer class="footer">
+<div class="wrap footer-in">
+<span>{e(t['foot'])}</span>
+<span class="foot-links">{links}<a href="{LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a><a href="{GITHUB}" target="_blank" rel="noopener">GitHub</a></span>
+</div>
+</footer>"""
+
+
+def person_ld(lang):
+    return json.dumps({
+        "@context": "https://schema.org", "@type": "Person", "name": "Martino Cicerani",
+        "jobTitle": "Digital Consultant", "url": SITE + T[lang]["root"],
+        "worksFor": {"@type": "Organization", "name": "UM Italia"},
+        "alumniOf": [{"@type": "CollegeOrUniversity", "name": "Sapienza Università di Roma"}, {"@type": "EducationalOrganization", "name": "24Ore Business School"}],
+        "sameAs": [LINKEDIN, GITHUB],
+        "knowsAbout": ["Digital marketing", "Media planning", "SEO", "Generative Engine Optimization", "AI automation", "Web development"],
+    }, ensure_ascii=False)
+
+
+def exp_list(lang, n=None):
+    items = EXPERIENCE[lang][:n] if n else EXPERIENCE[lang]
+    return "".join(
+        f'<li><div class="exp-top"><strong>{e(r)}</strong><span>{e(d)}</span></div><div class="exp-co">{e(c)}</div><p>{e(x)}</p></li>'
+        for r, c, d, x in items)
+
+
+def edu_list(lang):
+    return "".join(f'<li><strong>{e(a)}</strong><div class="exp-co">{e(b)} · {e(c)}</div></li>' for a, b, c in EDUCATION[lang])
+
+
+MOCKS = {
+    "app": '<div class="mock mock-app" aria-hidden="true"><div class="mbar"><i></i><i></i><i></i></div><div class="mbody"><div class="mrow"><b></b><span></span><em>9.25</em></div><div class="mrow"><b></b><span></span><em>8.50</em></div><div class="mrow"><b></b><span></span><em>8.00</em></div><div class="mrow"><b></b><span></span><em>7.75</em></div></div></div>',
+    "site": '<div class="mock mock-site" aria-hidden="true"><div class="mbar"><i></i><i></i><i></i></div><div class="mbody"><div class="mhero"></div><span class="ml w80"></span><span class="ml w60"></span><span class="mbtn"></span></div></div>',
+    "tool": '<div class="mock mock-tool" aria-hidden="true"><div class="mbar"><i></i><i></i><i></i></div><div class="mbody"><code>&gt; estrai annuncio</code><code>✓ requisiti: 12</code><code>&gt; genera CV</code><code>✓ match 87%</code></div></div>',
+    "chart": '<div class="mock mock-chart" aria-hidden="true"><div class="mbar"><i></i><i></i><i></i></div><div class="mbody"><span style="--h:40%"></span><span style="--h:65%"></span><span style="--h:52%"></span><span style="--h:85%"></span><span style="--h:72%"></span></div></div>',
+    "docs": '<div class="mock mock-docs" aria-hidden="true"><div class="mbar"><i></i><i></i><i></i></div><div class="mbody"><div class="mrow"><b>PDF</b><span></span><em>✓</em></div><div class="mrow"><b>PDF</b><span></span><em>✓</em></div><div class="mrow"><b>JPG</b><span></span><em>✓</em></div><div class="mrow"><b>PDF</b><span></span><em>↻</em></div></div></div>',
+    "game": '<div class="mock mock-game" aria-hidden="true"><div class="road"><span></span></div><div class="car"></div></div>',
+}
+
+
+def home(lang):
+    t = T[lang]
+    L = LABELS[lang]
     cats = CATS[lang]
-    chips = "".join(
-        f'<button type="button" class="chip" data-filter="{k}" aria-pressed="{"true" if k=="all" else "false"}">{e(v)}</button>'
-        for k, v in cats.items())
-    cards = []
-    for c, url, stack, tx in PROJECTS:
-        title, desc, status, cta = tx[lang]
-        u = url.replace("{lang}", lang)
-        cards.append(f"""<article class="card" data-cat="{c}">
-<div class="thumb t-{c}"><span>{e(cats[c])}</span><span class="pill">{e(status)}</span></div>
-<div class="card-body">
-<h3>{e(title)}</h3>
-<p>{e(desc)}</p>
-<p class="stack">{e(stack)}</p>
-<a class="card-link" href="{e(u)}" target="_blank" rel="noopener">{e(cta)} <span aria-hidden="true">→</span></a>
+    by_title = {p[4]["it"][0]: p for p in PROJECTS}
+    mocks = dict(MOCKS)
+    if lang == "en":
+        mocks["tool"] = mocks["tool"].replace("estrai annuncio", "extract job post").replace("requisiti", "requirements").replace("genera CV", "generate CV")
+    gate_btns = "".join(
+        f'<button type="button" class="gate-btn" data-set-view="{v}"><span class="gate-t">{e(a)}</span><span class="gate-s">{e(b)}</span></button>'
+        for v, a, b in t["gate"])
+    heroes = []
+    for v, (eb, h1, lead, c1, c2) in t["hero"].items():
+        tag = "h1" if v == "t" else "p"
+        heroes.append(f"""<div class="hero-v" data-v="{v}">
+<p class="eyebrow muted">{e(eb)}</p>
+<{tag} class="h1">{e(h1)}</{tag}>
+<p class="lead">{e(lead)}</p>
+<p class="btns"><a class="btn btn-accent" href="{c1[0]}">{e(c1[1])}</a> <a class="btn btn-line" href="{c2[0]}">{e(c2[1])}</a></p>
+</div>""")
+    terms = "".join(
+        f'<div class="term-body hero-v" data-v="{v}" data-lines="{e(json.dumps(lines, ensure_ascii=False))}">'
+        + "".join(f'<div class="tl{" ok" if ln.startswith("✓") else (" cmd" if ln.startswith(">") else "")}">{e(ln)}</div>' for ln in lines)
+        + "</div>"
+        for v, lines in TERMINAL[lang].items())
+    stats = "".join(
+        f'<div class="stat"><strong data-count="{a.rstrip("+")}" data-suffix="{"+" if a.endswith("+") else ""}">{a}</strong><span>{e(b)}</span></div>'
+        for a, b in t["stats"])
+    creds = "".join(f"<li>{e(c)}</li>" for c in (CREDS if lang == "it" else CREDS_EN))
+    tags = "".join(f"<li>{e(x)}</li>" for x in TAGS)
+    # casi in evidenza
+    feats = []
+    for title, kind, modes, tx in FEATURED:
+        p = by_title[title]
+        url = (p[1] or "").replace("{lang}", lang)
+        hook, prob, sol, res, cta = tx[lang]
+        cat = p[0]
+        link = f'<a class="btn btn-dark" href="{e(url)}" target="_blank" rel="noopener">{e(cta)} <span aria-hidden="true">→</span></a>' if url else ""
+        feats.append(f"""<article class="feat reveal" data-modes="{modes}">
+<div class="feat-visual t-{cat}">{mocks[kind]}</div>
+<div class="feat-text">
+<p class="feat-tag">{e(p[4][lang][0])} · <span>{e(p[2])}</span></p>
+<h3>{e(hook)}</h3>
+<dl>
+<div><dt>{e(L['problem'])}</dt><dd>{e(prob)}</dd></div>
+<div><dt>{e(L['solution'])}</dt><dd>{e(sol)}</dd></div>
+<div><dt>{e(L['result'])}</dt><dd>{e(res)}</dd></div>
+</dl>
+{link}
 </div>
 </article>""")
-    packs = []
-    for name, items, pop in t["packs"]:
-        li = "".join(f"<li>{e(i)}</li>" for i in items)
-        packs.append(f"""<div class="pack{' pack-pop' if pop else ''}">
-{f'<span class="pill pill-accent">{e(t["popular"])}</span>' if pop else ''}
-<h3>{e(name)}</h3>
-<p class="price">{e(t['price'])}</p>
-<ul>{li}</ul>
-</div>""")
+    chips = "".join(
+        f'<button type="button" class="chip" data-filter="{k}" aria-pressed="false">{e(v)}</button>' for k, v in cats.items())
+    cards = []
+    for c, url, stack, feat, tx in PROJECTS:
+        title, desc, status, cta = tx[lang]
+        link = ""
+        if url:
+            u = url.replace("{lang}", lang)
+            link = f'<a class="card-link" href="{e(u)}" target="_blank" rel="noopener">{e(cta)} <span aria-hidden="true">→</span></a>'
+        cards.append(f"""<article class="card" data-cat="{c}" data-feat="{feat}">
+<div class="thumb t-{c}"><span>{e(cats[c])}</span><span class="pill">{e(status)}</span><svg class="thumb-ico" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICONS[c]}</svg></div>
+<div class="card-body">
+<h3>{e(title)}</h3>
+<p class="desc">{e(desc)}</p>
+<p class="stack">{e(stack)}</p>
+{link}
+</div>
+</article>""")
+    packs = "".join(
+        f'<div class="pack reveal"><h3>{e(n)}</h3><p class="price">{e(t["price"])}</p><ul>{"".join(f"<li>{e(i)}</li>" for i in it)}</ul></div>'
+        for n, it in t["packs"])
+    steps = "".join(f'<li class="step reveal"><span class="step-n">{i}</span><h3>{e(a)}</h3><p>{e(b)}</p></li>'
+                    for i, (a, b) in enumerate(STEPS[lang], 1))
+    faq = "".join(f'<details class="faq-item"><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in FAQ[lang])
     skills = "".join(f"<li>{e(s)}</li>" for s in t["skills"])
-    method = "".join(f"<li>{e(s)}</li>" for s in t["method"])
-    oltre = "".join(f'<div class="tile"><h3>{e(h)}</h3><p>{e(p)}</p></div>' for h, p in t["oltre"])
     reasons = "".join(
-        f'<label class="radio"><input type="radio" name="motivo" value="{v}"{" checked" if i==0 else ""}><span>{e(l)}</span></label>'
+        f'<label class="radio"><input type="radio" name="motivo" value="{v}"{" checked" if i == 0 else ""}><span>{e(l)}</span></label>'
         for i, (v, l) in enumerate(t["reasons"]))
-    stack = "".join(f"<li>{s}</li>" for s in ["Claude API", "Python", "JavaScript", "Supabase", "GitHub Pages", "Netlify", "PWA", "Chrome Extensions", "React"])
-    person = {"@context": "https://schema.org", "@type": "Person", "name": "Martino Cicerani", "url": SITE + t["path"],
-              "sameAs": ["https://github.com/Cartesio89"], "knowsAbout": ["SEO", "Generative Engine Optimization", "Web development", "AI automation", "Digital marketing"]}
-    thanks = "/grazie/" if lang == "it" else "/en/thanks/"
-    return f"""{head(t, t['path'], t['title'], t['desc'], prefix)}
+    fp = t["f_privacy"]
+    return f"""{head(lang, 'home', t['title'], t['desc'], boot=True)}
 <body>
-<a class="skip" href="#main">{'Vai al contenuto' if lang=='it' else 'Skip to content'}</a>
-{header(t, prefix)}
+<a class="skip" href="#main">{e(t['skip'])}</a>
+<div class="gate" role="dialog" aria-modal="true" aria-labelledby="gate-h" hidden>
+<div class="gate-box">
+<p class="gate-brand">{CRANE}<span>martinocicerani</span></p>
+<h2 id="gate-h">{e(t['gate_h'])}</h2>
+<p class="gate-p">{e(t['gate_p'])}</p>
+<div class="gate-btns">{gate_btns}</div>
+<button type="button" class="gate-skip" data-set-view="t">{e(t['gate_skip'])}</button>
+</div>
+</div>
+{header(lang, 'home')}
 <main id="main">
-<section class="wrap hero" id="top">
-<div class="hero-text">
-<p class="eyebrow muted">{e(t['eyebrow'])}</p>
-<h1>{e(t['h1'])}</h1>
-<p class="lead">{e(t['lead'])}</p>
-<div class="paths">
-<a class="path" href="#profilo"><span class="path-k">{e(t['path_hr'][0])}</span><span class="path-v">{e(t['path_hr'][1])} →</span></a>
-<a class="path path-accent" href="#servizi"><span class="path-k">{e(t['path_biz'][0])}</span><span class="path-v">{e(t['path_biz'][1])} →</span></a>
+<section class="hero-wrap sec" id="top" data-modes="crt">
+<div class="glow" aria-hidden="true"></div>
+<div class="wrap hero">
+<div class="hero-text">{''.join(heroes)}</div>
+<div class="term reveal" aria-hidden="true"><div class="term-bar"><i></i><i></i><i></i><span>martino@ai ~ </span></div>{terms}</div>
 </div>
-</div>
-<div class="hero-side">
-<div class="portrait" aria-hidden="true"><span>MC</span></div>
-<div class="stats">
-<div class="stat"><strong>{t['stat1'][0]}</strong><span>{e(t['stat1'][1])}</span></div>
-<div class="stat"><strong>{t['stat2'][0]}</strong><span>{e(t['stat2'][1])}</span></div>
-</div>
-</div>
+<div class="wrap stats">{stats}</div>
+<div class="wrap creds"><span>{e(L['creds'])}</span><ul>{creds}</ul></div>
 </section>
 
-<section class="strip" aria-label="{e(t['stack'])}">
-<div class="wrap strip-in"><strong>{e(t['stack'])}</strong><ul>{stack}</ul></div>
+<section class="marquee sec" id="stack" data-modes="crt" aria-label="{e(t['stack'])}">
+<ul class="marquee-track">{tags}{tags}</ul>
 </section>
 
-<section class="wrap section" id="progetti">
+<section class="wrap section sec" id="casi" data-modes="crt">
+<p class="eyebrow">{e(L['feat_eyebrow'])}</p>
+<h2 class="reveal">{e(L['feat_h'])}</h2>
+<div class="feats">{''.join(feats)}</div>
+</section>
+
+<section class="wrap section sec sec-tight" id="progetti" data-modes="crt">
 <div class="sec-head">
 <div>
 <p class="eyebrow">{e(t['port_eyebrow'])}</p>
-<h2>{e(t['port_h'])}</h2>
+<h2>{e(L['all_h'])}</h2>
 <p class="intro">{e(t['port_intro'])} <a href="{t['notes'][0]}" target="_blank" rel="noopener">{e(t['notes'][1])} →</a></p>
 </div>
-<div class="chips" role="group" aria-label="Filtro">{chips}</div>
+<div class="chips" role="group" aria-label="{'Filtra progetti' if lang == 'it' else 'Filter projects'}">{chips}</div>
 </div>
-<div class="grid">
+<p class="swipe" aria-hidden="true">{e(t['swipe'])} →</p>
+<div class="grid" tabindex="0" aria-label="{e(L['all_h'])}">
 {''.join(cards)}
 </div>
-<p class="more"><a href="https://github.com/Cartesio89" target="_blank" rel="noopener">{e(t['github'])} →</a></p>
+<p class="more"><a href="{GITHUB}" target="_blank" rel="noopener">{e(t['github'])} →</a></p>
 </section>
 
-<section class="dark" id="servizi">
+<section class="dark sec" id="servizi" data-modes="ct">
 <div class="wrap section">
 <div class="srv">
 <div class="srv-text">
@@ -299,34 +277,32 @@ def page(lang):
 <p>{e(t['srv_p'])}</p>
 <p class="notice">{e(t['srv_note'])}</p>
 </div>
-<div class="packs">{''.join(packs)}</div>
-</div>
-<div class="case">
-<a class="case-img" href="https://holidayhouse-terrazzagalba.com/" target="_blank" rel="noopener"><span>holidayhouse-terrazzagalba.com</span></a>
-<div class="case-text">
-<p class="eyebrow eyebrow-light">{e(t['case_label'])}</p>
-<h3>{e(t['case_h'])}</h3>
-<p>{e(t['case_p'])}</p>
-<p class="case-links"><a href="https://holidayhouse-terrazzagalba.com/" target="_blank" rel="noopener">{e(t['case_links'][0])} →</a> <a href="#contatti" class="light">{e(t['case_links'][1])}</a></p>
-</div>
+<div class="packs">{packs}</div>
 </div>
 </div>
 </section>
 
-<section class="wrap section profile" id="profilo">
+<section class="wrap section sec" id="metodo" data-modes="ct">
+<p class="eyebrow">{e(L['steps_eyebrow'])}</p>
+<h2 class="reveal">{e(L['steps_h'])}</h2>
+<ol class="steps">{steps}</ol>
+</section>
+
+<section class="wrap section profile sec" id="profilo" data-modes="rt">
 <div class="profile-text">
 <p class="eyebrow">{e(t['prof_eyebrow'])}</p>
 <h2>{e(t['prof_h'])}</h2>
 <p>{e(t['prof_p'])}</p>
-<p class="btns"><a class="btn btn-dark" href="{t['notes'][0]}" target="_blank" rel="noopener">{e(t['prof_btn'][0])}</a> <a class="btn btn-line" href="https://github.com/Cartesio89" target="_blank" rel="noopener">{e(t['prof_btn'][1])}</a></p>
+<p class="btns"><a class="btn btn-dark" href="{t['cv']}">{e(t['prof_btn'][0])}</a> <a class="btn btn-line" href="{LINKEDIN}" target="_blank" rel="noopener">{e(t['prof_btn'][1])}</a></p>
 </div>
 <div class="profile-cards">
-<div class="box"><h3>{e(t['skills_h'])}</h3><ul class="tags">{skills}</ul></div>
-<div class="box"><h3>{e(t['method_h'])}</h3><ul class="list">{method}</ul></div>
+<div class="box box-wide reveal"><h3>{e(t['exp_h'])}</h3><ul class="exp">{exp_list(lang, 4)}</ul></div>
+<div class="box reveal"><h3>{e(t['skills_h'])}</h3><ul class="tags">{skills}</ul></div>
+<div class="box reveal"><h3>{e(t['edu_h'])}</h3><ul class="exp">{edu_list(lang)}</ul><h3 class="mt">{e(t['langs_h'])}</h3><p class="plain">{e(t['langs_v'])}</p></div>
 </div>
 </section>
 
-<section class="light-band" id="articoli">
+<section class="light-band sec" id="articoli" data-modes="t">
 <div class="wrap section">
 <p class="eyebrow">{e(t['art_eyebrow'])}</p>
 <h2>{e(t['art_h'])}</h2>
@@ -335,37 +311,89 @@ def page(lang):
 </div>
 </section>
 
-<section class="wrap section" id="oltre">
-<p class="eyebrow">{e(t['oltre_eyebrow'])}</p>
-<h2>{e(t['oltre_h'])}</h2>
-<div class="tiles">{oltre}</div>
+<section class="wrap section sec" id="faq" data-modes="ct">
+<p class="eyebrow">{e(L['faq_eyebrow'])}</p>
+<h2>{e(L['faq_h'])}</h2>
+<div class="faq">{faq}</div>
 </section>
 
-<section class="accent-band" id="contatti">
+<section class="accent-band sec" id="contatti" data-modes="crt">
 <div class="wrap section contact">
-<div class="contact-text"><h2>{e(t['ct_h'])}</h2><p>{e(t['ct_p'])}</p></div>
-<form class="form" name="contatti" method="POST" action="{thanks}" data-netlify="true" netlify-honeypot="bot-field">
+<div class="contact-text"><h2>{e(t['ct_h'])}</h2><p>{e(t['ct_p'])}</p><p><a class="btn btn-light" href="{LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a></p></div>
+<form class="form" name="contatti" method="POST" action="{t['thanks']}" data-netlify="true" netlify-honeypot="bot-field">
 <input type="hidden" name="form-name" value="contatti">
 <input type="hidden" name="lingua" value="{lang}">
-<p class="hp"><label>Non compilare <input name="bot-field"></label></p>
+<p class="hp"><label>Non compilare <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
 <fieldset><legend>{e(t['ct_reason'])}</legend><div class="radios">{reasons}</div></fieldset>
 <div class="row">
 <label>{e(t['f_name'])}<input type="text" name="nome" required autocomplete="name"></label>
 <label>{e(t['f_email'])}<input type="email" name="email" required autocomplete="email"></label>
 </div>
 <label>{e(t['f_msg'])}<textarea name="messaggio" rows="5" required></textarea></label>
-<p class="small">{e(t['f_privacy'])}</p>
+<p class="small">{e(fp[0])}<a href="{t['privacy']}">{e(fp[1])}</a>{e(fp[2])}</p>
 <button class="btn btn-dark" type="submit">{e(t['f_send'])}</button>
 </form>
 </div>
 </section>
 </main>
-<footer class="wrap footer">
-<span>{e(t['foot'])}</span>
-<span class="foot-links"><a href="https://github.com/Cartesio89" target="_blank" rel="noopener">GitHub</a><a href="{t['notes'][0]}" target="_blank" rel="noopener">{e(t['notes'][1])}</a></span>
-</footer>
-<script type="application/ld+json">{json.dumps(person, ensure_ascii=False)}</script>
+{footer(lang)}
+<script type="application/ld+json">{person_ld(lang)}</script>
 <script src="/js/main.js" defer></script>
+</body>
+</html>
+"""
+
+
+def cv_page(lang):
+    t = T[lang]
+    dl = "".join(f'<a class="btn {"btn-dark" if i == 0 else "btn-line"}" href="{h}" download>{e(l)}</a>' for i, (h, l) in enumerate(t["cv_dl"]))
+    skills = "".join(f"<li>{e(s)}</li>" for s in t["skills"])
+    return f"""{head(lang, 'cv', t['cv_title'], t['cv_desc'])}
+<body>
+<a class="skip" href="#main">{e(t['skip'])}</a>
+{header(lang, 'cv')}
+<main id="main" class="wrap section page cv">
+<p class="eyebrow">CV</p>
+<h1 class="h1">Martino Cicerani</h1>
+<p class="lead">{e(t['cv_role'])}</p>
+<p class="btns">{dl}<a class="btn btn-line" href="{LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a></p>
+<div class="cv-grid">
+<div>
+<h2>{e(t['cv_profile_h'])}</h2>
+<p class="plain">{e(t['prof_p'])}</p>
+<h2>{e(t['exp_h'])}</h2>
+<ul class="exp">{exp_list(lang)}</ul>
+</div>
+<aside>
+<div class="box"><h3>{e(t['skills_h'])}</h3><ul class="tags">{skills}</ul></div>
+<div class="box"><h3>{e(t['edu_h'])}</h3><ul class="exp">{edu_list(lang)}</ul><h3 class="mt">{e(t['langs_h'])}</h3><p class="plain">{e(t['langs_v'])}</p></div>
+<p><a class="btn btn-accent" href="{t['root']}?view=r#progetti">{e(t['cv_portfolio'])} →</a></p>
+</aside>
+</div>
+</main>
+{footer(lang)}
+<script type="application/ld+json">{person_ld(lang)}</script>
+</body>
+</html>
+"""
+
+
+def legal_page(lang, key, data):
+    t = T[lang]
+    title, sections = data[lang]
+    body = "".join(
+        f"<h2>{e(h)}</h2>" + "".join(f"<p>{p.format(email=EMAIL)}</p>" for p in ps) for h, ps in sections)
+    upd = ("Ultimo aggiornamento: " if lang == "it" else "Last updated: ") + legal.UPDATED[lang]
+    return f"""{head(lang, key, title + ' — Martino Cicerani', title)}
+<body>
+<a class="skip" href="#main">{e(t['skip'])}</a>
+{header(lang, key)}
+<main id="main" class="wrap section page legal">
+<h1 class="h1">{e(title)}</h1>
+<p class="small">{e(upd)}</p>
+{body}
+</main>
+{footer(lang)}
 </body>
 </html>
 """
@@ -373,27 +401,41 @@ def page(lang):
 
 def thanks_page(lang):
     t = T[lang]
-    path = "/grazie/" if lang == "it" else "/en/thanks/"
-    prefix = "../" if lang == "it" else "../../"
-    h = head(t, path, t['thanks_h'] + ' — Martino Cicerani', t['thanks_p'], prefix).replace('<head>', '<head>\n<meta name="robots" content="noindex">', 1)
-    return f"""{h}
+    return f"""{head(lang, 'thanks', t['thanks_h'] + ' — Martino Cicerani', t['thanks_p'], noindex=True)}
 <body>
-{header(t, prefix)}
-<main class="wrap section thanks"><h1>{e(t['thanks_h'])}</h1><p class="lead">{e(t['thanks_p'])}</p><p><a class="btn btn-dark" href="{t['path']}">{e(t['back'])}</a></p></main>
+{header(lang, 'thanks')}
+<main id="main" class="wrap section thanks"><h1 class="h1">{e(t['thanks_h'])}</h1><p class="lead">{e(t['thanks_p'])}</p><p><a class="btn btn-dark" href="{t['root']}">{e(t['back'])}</a></p></main>
+{footer(lang)}
 </body>
 </html>
 """
 
 
+def sitemap():
+    urls = []
+    for key in ("home", "cv", "privacy", "cookie"):
+        alts = "".join(f'\n    <xhtml:link rel="alternate" hreflang="{l}" href="{SITE}{PAGES[key][l]}"/>' for l in ("it", "en"))
+        for l in ("it", "en"):
+            urls.append(f"  <url><loc>{SITE}{PAGES[key][l]}</loc>{alts}</url>")
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+            'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + "\n".join(urls) + "\n</urlset>\n")
+
+
 def write(rel, s):
-    p = os.path.join(ROOT, rel)
+    p = os.path.join(ROOT, rel.lstrip("/"))
+    if p.endswith("/"):
+        p += "index.html"
     os.makedirs(os.path.dirname(p), exist_ok=True)
-    open(p, "w", encoding="utf-8").write(s)
+    with open(p, "w", encoding="utf-8") as f:
+        f.write(s)
 
 
 if __name__ == "__main__":
-    write("index.html", page("it"))
-    write("en/index.html", page("en"))
-    write("grazie/index.html", thanks_page("it"))
-    write("en/thanks/index.html", thanks_page("en"))
+    for lang in ("it", "en"):
+        write(PAGES["home"][lang], home(lang))
+        write(PAGES["cv"][lang], cv_page(lang))
+        write(PAGES["privacy"][lang], legal_page(lang, "privacy", legal.PRIVACY))
+        write(PAGES["cookie"][lang], legal_page(lang, "cookie", legal.COOKIE))
+        write(PAGES["thanks"][lang], thanks_page(lang))
+    write("sitemap.xml", sitemap())
     print("ok")
