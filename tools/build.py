@@ -68,13 +68,16 @@ def head(lang, key, title, desc, noindex=False, boot=False):
 </head>"""
 
 
+CURRENT = ' aria-current="true"'
+
+
 def header(lang, key):
     t = T[lang]
     home = key == "home"
     base = "" if home else t["root"]
     nav = "".join(f'<a href="{base}{h}" data-modes="{m}">{e(l)}</a>' for h, l, m in t["nav"])
     langs = "".join(
-        f'<a href="{PAGES[key][l]}" hreflang="{l}" lang="{l}"{" aria-current=\"true\"" if l == lang else ""}>{l.upper()}</a>'
+        f'<a href="{PAGES[key][l]}" hreflang="{l}" lang="{l}"{CURRENT if l == lang else ""}>{l.upper()}</a>'
         for l in ("it", "en"))
     views = ""
     if home:
