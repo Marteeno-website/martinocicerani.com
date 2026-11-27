@@ -52,18 +52,18 @@ PROJECTS = [
     ("tool", "https://cartesio89.github.io/qr-generator/", "HTML/JS", "", {
         "it": ("QR Code Generator", "Generatore di codici QR nel browser.", "Online", "Apri"),
         "en": ("QR Code Generator", "In-browser QR code generator.", "Live", "Open")}),
-    ("giochi", GH + "curva-del-faro", "Three.js · Supabase", "", {
-        "it": ("Curva del Faro", "Gioco di guida 3D nel browser: strada infinita, auto sbloccabili, classifica per pista.", "Online", "Vedi il codice"),
-        "en": ("Curva del Faro", "3D browser driving game: endless road, unlockable cars, per-track leaderboard.", "Live", "See the code")}),
-    ("giochi", GH + "re-della-gabbia", "Three.js · Supabase", "", {
-        "it": ("Re della Gabbia", "Calcio 3vs3 in gabbia con trick a combo, crescita dei giocatori e sfide tra amici.", "In sviluppo", "Vedi il codice"),
-        "en": ("Re della Gabbia", "3v3 cage football with combo tricks, player progression and challenges between friends.", "In development", "See the code")}),
+    ("giochi", "https://cartesio89.github.io/curva-del-faro/", "Three.js · Supabase", "", {
+        "it": ("Curva del Faro", "Gioco di guida 3D nel browser: strada infinita, auto sbloccabili, classifica per pista.", "Giocabile", "Gioca"),
+        "en": ("Curva del Faro", "3D browser driving game: endless road, unlockable cars, per-track leaderboard.", "Playable", "Play")}),
+    ("giochi", "https://cartesio89.github.io/re-della-gabbia/", "Three.js · Supabase", "", {
+        "it": ("Re della Gabbia", "Calcio 3vs3 in gabbia con trick a combo, crescita dei giocatori e sfide tra amici.", "In sviluppo", "Prova la beta"),
+        "en": ("Re della Gabbia", "3v3 cage football with combo tricks, player progression and challenges between friends.", "In development", "Try the beta")}),
     ("giochi", "https://cartesio89.github.io/Klondike-rush-Boradgame-demo/", "HTML · Monte Carlo", "", {
         "it": ("Klondike Rush", "Gioco da tavolo bilanciato con una simulazione Monte Carlo invece che a intuito. Demo digitale.", "Demo", "Apri la demo"),
         "en": ("Klondike Rush", "Board game balanced with a Monte Carlo simulation rather than by gut feeling. Digital demo.", "Demo", "Open the demo")}),
-    ("giochi", None, "Gioco di carte fisico", "", {
-        "it": ("Exfil Point", "Gioco di carte cooperativo da 2-5 giocatori: soldati in fuga verso il punto di estrazione, storie sempre diverse.", "Prototipo", ""),
-        "en": ("Exfil Point", "Cooperative card game for 2-5 players: soldiers racing to the extraction point, a different story every time.", "Prototype", "")}),
+    ("giochi", "https://claude.ai/artifact/44UiFELieP9mqxebfAVstt", "Gioco di carte · test digitale", "", {
+        "it": ("Exfil Point", "Gioco di carte cooperativo da 2-5 giocatori: soldati in fuga verso il punto di estrazione, storie sempre diverse. Versione digitale per testarlo prima del tavolo; richiede login Claude.", "Prototipo", "Prova il test digitale"),
+        "en": ("Exfil Point", "Cooperative card game for 2-5 players: soldiers racing to the extraction point, a different story every time. Digital version to playtest it before the table; requires a Claude login.", "Prototype", "Try the digital test")}),
     ("giochi", "https://claude.ai/artifact/QTwJ6WgowaGo53vMKhziYW", "Claude artifact", "", {
         "it": ("Gioco Tamagotchi", "Pet game con un dinosauro da accudire, rifinito in più versioni. Richiede login Claude.", "Prototipo", "Gioca"),
         "en": ("Tamagotchi game", "Pet game with a dinosaur to look after, refined over several versions. Requires a Claude login.", "Prototype", "Play")}),
@@ -132,7 +132,7 @@ T = {
          "Sono Martino Cicerani, lavoro nel digital marketing. Parto da un problema reale e costruisco lo strumento che serve, guidando lo sviluppo con l'AI: dall'app per una lega di 60 giocatori ai giochi 3D nel browser.",
          ("#progetti", "Vedi i progetti"), ("#contatti", "Scrivimi")),
   },
-  "stats": [("21", "progetti in portfolio"), ("9+", "anni nel digital marketing"), ("60", "utenti reali sull'app calcetto")],
+  "stats": [("21", "progetti in portfolio"), ("10+", "anni nel digital marketing"), ("60", "utenti reali sull'app calcetto")],
   "stack": "Stack che uso",
   "port_eyebrow": "Portfolio", "port_h": "Progetti",
   "port_intro": "Selezione di progetti sviluppati in autonomia guidando modelli IA end-to-end.",
@@ -204,7 +204,7 @@ T = {
          "I'm Martino Cicerani and I work in digital marketing. I start from a real problem and build the tool it needs, guiding development with AI: from an app for a 60-player league to 3D browser games.",
          ("#progetti", "See projects"), ("#contatti", "Write to me")),
   },
-  "stats": [("21", "projects in the portfolio"), ("9+", "years in digital marketing"), ("60", "real users on the football app")],
+  "stats": [("21", "projects in the portfolio"), ("10+", "years in digital marketing"), ("60", "real users on the football app")],
   "stack": "Stack I use",
   "port_eyebrow": "Portfolio", "port_h": "Projects",
   "port_intro": "Selection of projects developed independently by guiding AI models end-to-end.",
@@ -289,8 +289,8 @@ FEATURED = [
    "it": ("SEO per i motori di risposta AI.", "La SEO classica non dice come un brand compare nelle risposte di ChatGPT e simili.", "Un framework di audit che misura la visibilità di un sito sia su Google sia nei motori generativi (GEO).", "In sviluppo, nato dal mio lavoro quotidiano sulla SEO.", "Apri il progetto"),
    "en": ("SEO for AI answer engines.", "Classic SEO doesn't tell you how a brand shows up in ChatGPT-style answers.", "An audit framework measuring a site's visibility both on Google and in generative engines (GEO).", "In development, born from my day-to-day SEO work.", "Open the project")}),
  ("Curva del Faro", "game", "t", {
-   "it": ("Un gioco di guida 3D, nel browser.", "Volevo capire fin dove arriva il 3D senza installare nulla.", "Strada infinita generata a caso, auto sbloccabili e classifica per pista, giocabile da un link.", "Three.js e Supabase, zero installazioni.", "Vedi il progetto"),
-   "en": ("A 3D driving game, in the browser.", "I wanted to see how far 3D goes without installing anything.", "Randomly generated endless road, unlockable cars and per-track leaderboard, playable from a link.", "Three.js and Supabase, nothing to install.", "See the project")}),
+   "it": ("Un gioco di guida 3D, nel browser.", "Volevo capire fin dove arriva il 3D senza installare nulla.", "Strada infinita generata a caso, auto sbloccabili e classifica per pista, giocabile da un link.", "Three.js e Supabase, zero installazioni.", "Gioca ora"),
+   "en": ("A 3D driving game, in the browser.", "I wanted to see how far 3D goes without installing anything.", "Randomly generated endless road, unlockable cars and per-track leaderboard, playable from a link.", "Three.js and Supabase, nothing to install.", "Play now")}),
 ]
 
 LABELS = {

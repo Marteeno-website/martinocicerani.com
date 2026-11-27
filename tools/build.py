@@ -69,6 +69,8 @@ def head(lang, key, title, desc, noindex=False, boot=False):
 
 
 CURRENT = ' aria-current="true"'
+ALT = {"it": "Martino Cicerani al lago", "en": "Martino Cicerani at a lake"}
+ROLE = {"it": "Digital Consultant & Marketing Specialist", "en": "Digital Consultant & Marketing Specialist"}
 
 
 def header(lang, key):
@@ -226,7 +228,7 @@ def home(lang):
 <a class="skip" href="#main">{e(t['skip'])}</a>
 <div class="gate" role="dialog" aria-modal="true" aria-labelledby="gate-h" hidden>
 <div class="gate-box">
-<p class="gate-brand">{CRANE}<span>martinocicerani</span></p>
+<div class="gate-brand"><picture><source srcset="/assets/martino.webp" type="image/webp"><img class="avatar avatar-sm" src="/assets/martino.jpg" width="204" height="204" alt="{e(ALT[lang])}"></picture><span>martinocicerani</span></div>
 <h2 id="gate-h">{e(t['gate_h'])}</h2>
 <p class="gate-p">{e(t['gate_p'])}</p>
 <div class="gate-btns">{gate_btns}</div>
@@ -238,7 +240,7 @@ def home(lang):
 <section class="hero-wrap sec" id="top" data-modes="crt">
 <div class="glow" aria-hidden="true"></div>
 <div class="wrap hero">
-<div class="hero-text">{''.join(heroes)}</div>
+<div class="hero-text"><div class="me"><picture><source srcset="/assets/martino.webp" type="image/webp"><img class="avatar" src="/assets/martino.jpg" width="204" height="204" alt="{e(ALT[lang])}"></picture><div><strong>Martino Cicerani</strong><span>{e(ROLE[lang])}</span></div></div>{''.join(heroes)}</div>
 <div class="term reveal" aria-hidden="true"><div class="term-bar"><i></i><i></i><i></i><span>martino@ai ~ </span></div>{terms}</div>
 </div>
 <div class="wrap stats">{stats}</div>
@@ -252,7 +254,15 @@ def home(lang):
 <section class="wrap section sec" id="casi" data-modes="crt">
 <p class="eyebrow">{e(L['feat_eyebrow'])}</p>
 <h2 class="reveal">{e(L['feat_h'])}</h2>
-<div class="feats">{''.join(feats)}</div>
+<div class="slider" data-autoplay="6500">
+<div class="feats" tabindex="0" aria-label="{e(L['feat_eyebrow'])}">{''.join(feats)}</div>
+<div class="slider-ctrl">
+<button type="button" class="sl-btn sl-prev" aria-label="{'Caso precedente' if lang == 'it' else 'Previous case'}"><span aria-hidden="true">←</span></button>
+<div class="sl-dots" role="group" aria-label="{'Scegli un caso' if lang == 'it' else 'Pick a case'}"></div>
+<button type="button" class="sl-btn sl-next" aria-label="{'Caso successivo' if lang == 'it' else 'Next case'}"><span aria-hidden="true">→</span></button>
+<button type="button" class="sl-btn sl-play" aria-pressed="true" aria-label="{'Pausa scorrimento automatico' if lang == 'it' else 'Pause autoplay'}" data-l-pause="{'Pausa scorrimento automatico' if lang == 'it' else 'Pause autoplay'}" data-l-play="{'Avvia scorrimento automatico' if lang == 'it' else 'Start autoplay'}"><span aria-hidden="true">❚❚</span></button>
+</div>
+</div>
 </section>
 
 <section class="wrap section sec sec-tight" id="progetti" data-modes="crt">

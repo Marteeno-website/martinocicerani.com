@@ -161,3 +161,63 @@
   typeTerm();
   document.querySelectorAll('[data-set-view]').forEach(function (b) { b.addEventListener('click', function () { setTimeout(typeTerm, 30); }); });
 })();
+
+// ---- Slider "casi in evidenza": scorrimento automatico, si ferma con mouse, tastiera o tocco ----
+(function () {
+  var sl = document.querySelector('.slider');
+  if (!sl) return;
+  var track = sl.querySelector('.feats'), dotsBox = sl.querySelector('.sl-dots');
+  var playBtn = sl.querySelector('.sl-play');
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var delay = parseInt(sl.getAttribute('data-autoplay'), 10) || 6500;
+  var playing = !reduce, hover = false, timer = null, idx = 0;
+
+  function slides() { return Array.prototype.filter.call(track.children, function (f) { return f.offsetParent !== null; }); }
+  function go(i) {
+    var s = slides(); if (!s.length) return;
+    idx = (i + s.length) % s.length;
+    track.scrollTo({ left: s[idx].offsetLeft - track.offsetLeft, behavior: reduce ? 'auto' : 'smooth' });
+    mark();
+  }
+  function mark() {
+    Array.prototype.forEach.call(dotsBox.children, function (d, k) { d.setAttribute('aria-current', k === idx ? 'true' : 'false'); });
+  }
+  function build() {
+    dotsBox.innerHTML = '';
+    slides().forEach(function (f, k) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'sl-dot';
+      b.setAttribute('aria-label', (document.documentElement.lang === 'en' ? 'Case ' : 'Caso ') + (k + 1));
+      b.addEventListener('click', function () { stop(); go(k); });
+      dotsBox.appendChild(b);
+    });
+    idx = 0; track.scrollLeft = 0; mark();
+    sl.querySelector('.slider-ctrl').hidden = slides().length < 2;
+  }
+  function tick() { clearTimeout(timer); if (playing && !hover && !document.hidden) timer = setTimeout(function () { go(idx + 1); tick(); }, delay); }
+  function setPlay(p) {
+    playing = p; playBtn.setAttribute('aria-pressed', p ? 'true' : 'false');
+    playBtn.setAttribute('aria-label', playBtn.getAttribute(p ? 'data-l-pause' : 'data-l-play'));
+    playBtn.firstElementChild.textContent = p ? '❚❚' : '▶'; tick();
+  }
+  function stop() { setPlay(false); }
+
+  sl.querySelector('.sl-prev').addEventListener('click', function () { stop(); go(idx - 1); });
+  sl.querySelector('.sl-next').addEventListener('click', function () { stop(); go(idx + 1); });
+  playBtn.addEventListener('click', function () { setPlay(!playing); });
+  sl.addEventListener('mouseenter', function () { hover = true; clearTimeout(timer); });
+  sl.addEventListener('mouseleave', function () { hover = false; tick(); });
+  sl.addEventListener('focusin', function () { hover = true; clearTimeout(timer); });
+  sl.addEventListener('focusout', function () { hover = false; tick(); });
+  track.addEventListener('touchstart', stop, { passive: true });
+  var st; track.addEventListener('scroll', function () {
+    clearTimeout(st); st = setTimeout(function () {
+      var s = slides(), x = track.scrollLeft, best = 0;
+      s.forEach(function (f, k) { if (Math.abs(f.offsetLeft - track.offsetLeft - x) < Math.abs(s[best].offsetLeft - track.offsetLeft - x)) best = k; });
+      idx = best; mark();
+    }, 80);
+  });
+  document.addEventListener('visibilitychange', tick);
+  document.querySelectorAll('[data-set-view]').forEach(function (b) { b.addEventListener('click', function () { setTimeout(build, 40); }); });
+  build(); setPlay(playing);
+})();
