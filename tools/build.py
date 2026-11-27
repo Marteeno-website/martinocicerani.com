@@ -303,6 +303,7 @@ def home(lang):
 
 <section class="wrap section profile sec" id="profilo" data-modes="rt">
 <div class="profile-text">
+<picture class="portrait"><source srcset="/assets/martino-ritratto.webp" type="image/webp"><img src="/assets/martino-ritratto.jpg" width="600" height="800" loading="lazy" alt="{e(ALT[lang])}"></picture>
 <p class="eyebrow">{e(t['prof_eyebrow'])}</p>
 <h2>{e(t['prof_h'])}</h2>
 <p>{e(t['prof_p'])}</p>
@@ -378,6 +379,7 @@ def cv_page(lang):
 <ul class="exp">{exp_list(lang)}</ul>
 </div>
 <aside>
+<picture class="portrait"><source srcset="/assets/martino-ritratto.webp" type="image/webp"><img src="/assets/martino-ritratto.jpg" width="600" height="800" loading="lazy" alt="{e(ALT[lang])}"></picture>
 <div class="box"><h3>{e(t['skills_h'])}</h3><ul class="tags">{skills}</ul></div>
 <div class="box"><h3>{e(t['edu_h'])}</h3><ul class="exp">{edu_list(lang)}</ul><h3 class="mt">{e(t['langs_h'])}</h3><p class="plain">{e(t['langs_v'])}</p></div>
 <p><a class="btn btn-accent" href="{t['root']}?view=r#progetti">{e(t['cv_portfolio'])} →</a></p>
