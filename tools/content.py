@@ -7,13 +7,15 @@ GITHUB = "https://github.com/Cartesio89"
 GH = "https://github.com/Cartesio89/"
 
 CATS = {
-    "it": {"feat": "In evidenza", "all": "Tutti", "web": "Web app", "siti": "Siti", "tool": "Tool & AI", "giochi": "Giochi", "mkt": "Marketing", "maker": "Maker"},
-    "en": {"feat": "Featured", "all": "All", "web": "Web apps", "siti": "Websites", "tool": "Tools & AI", "giochi": "Games", "mkt": "Marketing", "maker": "Maker"},
+    "it": {"feat": "In evidenza", "all": "Tutti", "siti": "Siti", "app": "App", "giochi": "Giochi", "tool": "Estensioni e tool"},
+    "en": {"feat": "Featured", "all": "All", "siti": "Websites", "app": "Apps", "giochi": "Games", "tool": "Extensions & tools"},
 }
+# ordine delle categorie nel menu Progetti e nella mappa
+CAT_ORDER = ["siti", "app", "giochi", "tool"]
 
 # (categoria, url o None, stack, in evidenza per: "c"=cliente "r"=recruiter, {it: (titolo, descrizione, stato, cta), en: (...)})
 PROJECTS = [
-    ("web", "https://ilcapodannodinainggolan.com/?guest&lang={lang}", "Supabase · GitHub Pages · PWA", "cr", {
+    ("app", "https://ilcapodannodinainggolan.com/?guest&lang={lang}", "Supabase · GitHub Pages · PWA", "cr", {
         "it": ("Il Capodanno di Nainggolan", "Web app full-stack per una lega di calcio amatoriale (circa 60 giocatori): classifiche, voti reciproci, statistiche e fantacalcio interno. Ruoli presidente, giocatore e ospite.", "In uso", "Entra come ospite"),
         "en": ("Il Capodanno di Nainggolan", "Full-stack web app for an amateur football league (about 60 players): standings, peer ratings, stats and an in-house fantasy league. President, player and guest roles.", "Live", "Enter as guest")}),
     ("siti", "https://holidayhouse-terrazzagalba.com/", "HTML/CSS/JS · Netlify · JSON-LD", "cr", {
@@ -28,22 +30,22 @@ PROJECTS = [
     ("tool", "https://cartesio89.github.io/traq-av/", "Audit framework", "r", {
         "it": ("TRAQ+AV", "Tool di audit SEO con dettaglio GEO, l'ottimizzazione per i motori di risposta AI.", "In sviluppo", "Apri"),
         "en": ("TRAQ+AV", "SEO audit tool with a GEO focus: optimisation for AI answer engines.", "In development", "Open")}),
-    ("tool", GH + "Agent-patterns-pubblicazione-automatica", "Python · Claude API", "r", {
+    ("app", GH + "Agent-patterns-pubblicazione-automatica", "Python · Claude API", "r", {
         "it": ("Agente personal branding", "Raccoglie news tech da YouTube e prepara post per LinkedIn, Instagram, TikTok e newsletter, con approvazione umana prima della pubblicazione.", "In sviluppo", "Vedi il codice"),
         "en": ("Personal branding agent", "Collects tech news from YouTube and drafts posts for LinkedIn, Instagram, TikTok and a newsletter, with human approval before publishing.", "In development", "See the code")}),
-    ("tool", None, "Python · RAG · VPS · Telegram", "r", {
+    ("app", None, "Python · RAG · VPS · Telegram", "r", {
         "it": ("AI Clone", "Clone conversazionale e agente autonomo su VPS: budget giornaliero, kill switch e approvazione umana via Telegram per ogni azione sensibile.", "In sviluppo", ""),
         "en": ("AI Clone", "Conversational clone and autonomous agent on a VPS: daily budget, kill switch and human approval via Telegram for every sensitive action.", "In development", "")}),
-    ("tool", None, "Voiceflow · Claude API", "", {
+    ("app", None, "Voiceflow · Claude API", "", {
         "it": ("Assistente personale Voiceflow", "Assistente conversazionale evoluto da un custom GPT, con test utenti, GDPR e ipotesi di prezzo.", "Prototipo", ""),
         "en": ("Voiceflow personal assistant", "Conversational assistant evolved from a custom GPT, with user tests, GDPR and pricing hypotheses.", "Prototype", "")}),
-    ("web", "https://cartesio89.github.io/Moneymanager-demo/", "IndexedDB · Supabase RLS", "c", {
+    ("app", "https://cartesio89.github.io/Moneymanager-demo/", "IndexedDB · Supabase RLS", "c", {
         "it": ("Money Track", "Gestione delle spese personali arrivata alla versione 6.3: archivio locale e sincronizzazione cloud con sicurezza a livello di riga.", "Demo ospite", "Prova la demo"),
         "en": ("Money Track", "Personal finance tracker now at version 6.3: local storage and cloud sync with row-level security.", "Public demo", "Try the demo")}),
-    ("web", "https://cartesio89.github.io/documenti-casa-demo/", "PWA · Service Worker", "c", {
+    ("app", "https://cartesio89.github.io/documenti-casa-demo/", "PWA · Service Worker", "c", {
         "it": ("Documenti di casa", "Archivio di fatture, contratti e bollette che funziona offline e si sincronizza quando torna la rete.", "Demo ospite", "Prova la demo"),
         "en": ("Home documents", "Archive for bills, contracts and invoices that works offline and syncs when the connection returns.", "Demo", "Try the demo")}),
-    ("web", GH + "lista-personale", "PWA · GitHub API", "", {
+    ("app", GH + "lista-personale", "PWA · GitHub API", "", {
         "it": ("Lista personale", "To-do, viaggi, link e appunti installabile sul telefono: codice pubblico, dati in un repository privato, costo zero.", "In uso", "Vedi il codice"),
         "en": ("Personal list", "To-dos, trips, links and notes, installable on the phone: public code, data in a private repository, zero cost.", "In use", "See the code")}),
     ("tool", "https://image-resizer-mrmarteeno.netlify.app/", "React · Tailwind · Canvas", "c", {
@@ -67,13 +69,13 @@ PROJECTS = [
     ("giochi", "https://claude.ai/artifact/QTwJ6WgowaGo53vMKhziYW", "Claude artifact", "", {
         "it": ("Gioco Tamagotchi", "Pet game con un dinosauro da accudire, rifinito in più versioni. Richiede login Claude.", "Prototipo", "Gioca"),
         "en": ("Tamagotchi game", "Pet game with a dinosaur to look after, refined over several versions. Requires a Claude login.", "Prototype", "Play")}),
-    ("maker", GH + "robot-car-pad", "Arduino · Web Bluetooth", "", {
+    ("tool", GH + "robot-car-pad", "Arduino · Web Bluetooth", "", {
         "it": ("Robot car pad", "Telecomando web per un robot Arduino, guidato dal telefono via Bluetooth.", "Funzionante", "Vedi il codice"),
         "en": ("Robot car pad", "Web remote control for an Arduino robot, driven from the phone over Bluetooth.", "Working", "See the code")}),
-    ("mkt", "https://cartesio89.github.io/piani-comunicazione/patarock/", "Piano di comunicazione", "r", {
+    ("siti", "https://cartesio89.github.io/piani-comunicazione/patarock/", "Piano di comunicazione", "r", {
         "it": ("Campagna digital Wacko’s", "Campagna social per uno snack rivolta alla Gen Z: obiettivi, KPI, concept, timeline organica e paid, budget.", "Online", "Apri"),
         "en": ("Wacko’s digital campaign", "Gen Z social campaign for a snack brand: objectives, KPIs, concepts, organic and paid timeline, budget.", "Live", "Open")}),
-    ("mkt", "https://cartesio89.github.io/piani-comunicazione/slamp/", "Piano di comunicazione", "r", {
+    ("siti", "https://cartesio89.github.io/piani-comunicazione/slamp/", "Piano di comunicazione", "r", {
         "it": ("Slamp — luxury design", "Piano di marketing e comunicazione: competitor, SWOT, personas, calendario editoriale, KPI, budget.", "Online", "Apri"),
         "en": ("Slamp — luxury design", "Marketing and communication plan: competitors, SWOT, personas, editorial calendar, KPIs, budget.", "Live", "Open")}),
 ]
@@ -324,3 +326,19 @@ FAQ = {
         ("When can you start?", "Paid services start once my Italian VAT registration is open. Meanwhile we can already discuss your project."),
         ("Do you use AI to build?", "Yes, and I say so openly: I set requirements and rules, guide the models, then test and fix every version.")],
 }
+
+
+# media di anteprima (cartella /media/<slug>/: preview.mp4, poster.webp, thumb.webp)
+MEDIA = {"Il Capodanno di Nainggolan": "capodanno", "Terrazza Galba": "terrazza", "Guida ospiti Terrazza Galba": "guida",
+         "Money Track": "money", "Job Application Assistant": "jobapp", "Curva del Faro": "curva", "Klondike Rush": "klondike",
+         "Gioco Tamagotchi": "rexy"}
+VERTICAL = {"rexy"}  # video in verticale (telefono)
+
+LABELS["it"].update({"layout": "Layout", "layouts": [("page", "One page"), ("map", "Mappa")], "for": "Per chi",
+    "projects": "Progetti", "mega_hint": "Passa sopra un progetto per l'anteprima, clicca per aprirlo.", "open": "Apri",
+    "map_h": "Mappa dei progetti", "map_p": "Ogni nodo è un progetto: passaci sopra per l'anteprima, cliccalo per aprirlo.",
+    "map_me": "Chi sono", "no_link": "Demo non pubblica", "close": "Chiudi", "settings": "Vista"})
+LABELS["en"].update({"layout": "Layout", "layouts": [("page", "One page"), ("map", "Map")], "for": "For",
+    "projects": "Projects", "mega_hint": "Hover a project for a preview, click to open it.", "open": "Open",
+    "map_h": "Project map", "map_p": "Every node is a project: hover for a preview, click to open it.",
+    "map_me": "About me", "no_link": "No public demo", "close": "Close", "settings": "View"})

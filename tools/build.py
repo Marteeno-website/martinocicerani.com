@@ -6,7 +6,7 @@ import html, json, os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from content import (SITE, EMAIL, LINKEDIN, GITHUB, CATS, PROJECTS, EXPERIENCE, EDUCATION, T,  # noqa: E402
-                     TAGS, TERMINAL, FEATURED, LABELS, CREDS, CREDS_EN, STEPS, FAQ)
+                     TAGS, TERMINAL, FEATURED, LABELS, CREDS, CREDS_EN, STEPS, FAQ, CAT_ORDER, MEDIA, VERTICAL)
 import legal  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -30,15 +30,13 @@ CRANE = ('<svg class="crane" width="34" height="34" viewBox="0 0 34 34" fill="no
 VIEW_BOOT = ("<script>(function(){var d=document.documentElement,v=null,m={cliente:'c',client:'c',recruiter:'r',hr:'r',tutto:'t',all:'t',c:'c',r:'r',t:'t'};"
              "try{var q=new URLSearchParams(location.search).get('view');if(q&&m[q]){v=m[q];localStorage.setItem('mc-view',v);}"
              "else{v=localStorage.getItem('mc-view');}}catch(x){}"
-             "if(v!=='c'&&v!=='r'&&v!=='t'){v='t';d.setAttribute('data-gate','1');}d.setAttribute('data-view',v);d.classList.add('js');})();</script>")
+             "if(v!=='c'&&v!=='r'&&v!=='t'){v='t';d.setAttribute('data-gate','1');}d.setAttribute('data-view',v);var L='page';try{var ql=new URLSearchParams(location.search).get('layout');if(ql==='map'||ql==='page'){L=ql;localStorage.setItem('mc-layout',L);}else{L=localStorage.getItem('mc-layout')||'page';}}catch(x){}d.setAttribute('data-layout',L==='map'?'map':'page');d.classList.add('js');})();</script>")
 
 ICONS = {
-    "web": '<path d="M4 6h24v18H4z"/><path d="M4 11h24M9 15h8M9 19h12"/>',
+    "app": '<rect x="9" y="3" width="14" height="26" rx="3"/><path d="M14 25h4"/>',
     "siti": '<circle cx="16" cy="16" r="11"/><path d="M5 16h22M16 5c4 4 4 18 0 22M16 5c-4 4-4 18 0 22"/>',
-    "tool": '<path d="M5 8l6 6-6 6M14 22h12"/>',
+    "tool": '<path d="M19 4a6 6 0 0 0-6 8l-8 8 4 4 8-8a6 6 0 0 0 8-6l-4 4-4-1-1-4z"/>',
     "giochi": '<rect x="4" y="10" width="24" height="13" rx="6"/><path d="M10 14v5M7.5 16.5h5"/><circle cx="21" cy="15" r="1"/><circle cx="23" cy="18" r="1"/>',
-    "mkt": '<path d="M6 25V15M12 25V9M18 25v-7M24 25V5"/>',
-    "maker": '<rect x="8" y="8" width="16" height="16" rx="2"/><path d="M12 4v4M20 4v4M12 24v4M20 24v4M4 12h4M4 20h4M24 12h4M24 20h4"/>',
 }
 
 
@@ -60,9 +58,13 @@ def head(lang, key, title, desc, noindex=False, boot=False):
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{SITE}{path}">
 <meta property="og:locale" content="{'it_IT' if lang == 'it' else 'en_GB'}">
-<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#15171C">
 <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/style.css">
 {VIEW_BOOT if boot else ''}
 </head>"""
@@ -73,31 +75,119 @@ ALT = {"it": "Martino Cicerani al lago", "en": "Martino Cicerani at a lake"}
 ROLE = {"it": "Digital Consultant & Marketing Specialist", "en": "Digital Consultant & Marketing Specialist"}
 
 
+BRAND = ('<img class="logo" src="/assets/logo.svg" width="38" height="38" alt="">'
+         '<span class="mx" aria-label="Martino Cicerani"><span class="mx-t" aria-hidden="true" data-text="martino.cicerani">martino.cicerani</span></span>')
+
+
 def header(lang, key):
     t = T[lang]
+    L = LABELS[lang]
     home = key == "home"
     base = "" if home else t["root"]
-    nav = "".join(f'<a href="{base}{h}" data-modes="{m}">{e(l)}</a>' for h, l, m in t["nav"])
+    links = "".join(f'<a href="{base}{h}" data-modes="{m}">{e(l)}</a>' for h, l, m in t["nav"] if h != "#casi")
+    proj = (f'<button type="button" class="mega-btn" aria-expanded="false" aria-controls="mega">{e(L["projects"])} <span aria-hidden="true">▾</span></button>'
+            if home else f'<a href="{base}#casi">{e(L["projects"])}</a>')
     langs = "".join(
         f'<a href="{PAGES[key][l]}" hreflang="{l}" lang="{l}"{CURRENT if l == lang else ""}>{l.upper()}</a>'
         for l in ("it", "en"))
-    views = ""
+    sub = ""
     if home:
-        btns = "".join(f'<button type="button" class="view-btn" data-set-view="{v}" aria-pressed="false">{e(l)}</button>'
-                       for v, l in t["views"])
-        views = f'<div class="views" role="group" aria-label="{e(t["view_label"])}"><span class="views-label">{e(t["view_label"])}</span>{btns}</div>'
-    return f"""<header class="site-header">
-<div class="wrap nav">
-<div class="brand-wrap">
-<a class="brand" href="{t['root']}">{CRANE}<span>martinocicerani</span></a>
-<span class="badge">{e(t['badge'])}</span>
+        vb = "".join(f'<button type="button" class="seg-btn" data-set-view="{v}" aria-pressed="false">{e(l)}</button>' for v, l in t["views"])
+        lb = "".join(f'<button type="button" class="seg-btn" data-set-layout="{v}" aria-pressed="false">{e(l)}</button>' for v, l in L["layouts"])
+        sub = f"""<div class="subbar" id="subbar">
+<div class="wrap subbar-in">
+<div class="seg" role="group" aria-label="{e(L['for'])}"><span class="seg-label">{e(L['for'])}</span>{vb}</div>
+<div class="seg" role="group" aria-label="{e(L['layout'])}"><span class="seg-label">{e(L['layout'])}</span>{lb}</div>
 </div>
-<nav class="nav-links" aria-label="{'Sezioni' if lang == 'it' else 'Sections'}">{nav}</nav>
-{views}
+</div>"""
+    toggle = (f'<button type="button" class="sub-toggle" aria-expanded="false" aria-controls="subbar">'
+              f'<span aria-hidden="true">⚙</span> {e(L["settings"])}</button>') if home else ""
+    mega = mega_menu(lang) if home else ""
+    return f"""<header class="site-header">
+<div class="wrap bar">
+<a class="brand" href="{t['root']}">{BRAND}</a>
+<span class="badge">{CRANE}<span>{e(t['badge'])}</span></span>
+<nav class="nav-links" aria-label="{'Sezioni' if lang == 'it' else 'Sections'}">{proj}{links}{toggle}</nav>
 <div class="lang" role="group" aria-label="Lingua / Language">{langs}</div>
 <a class="btn btn-dark nav-cta" href="{base}#contatti">{e(t['cta'])}</a>
 </div>
+{sub}
+{mega}
 </header>"""
+
+
+def proj_data(lang):
+    """Dati dei progetti per tendina, mappa e anteprime (JSON nella pagina)."""
+    out = []
+    for i, (c, url, stack, feat, tx) in enumerate(PROJECTS):
+        title, desc, status, cta = tx[lang]
+        m = MEDIA.get(tx["it"][0])
+        out.append({"i": i, "t": title, "d": desc, "s": stack, "st": status, "u": (url or "").replace("{lang}", lang),
+                    "k": cta, "c": c, "cat": CATS[lang][c], "f": feat, "m": m or "", "v": 1 if m in VERTICAL else 0})
+    return out
+
+
+def mega_menu(lang):
+    L = LABELS[lang]
+    cols = []
+    for c in CAT_ORDER:
+        items = []
+        for i, (cc, url, stack, feat, tx) in enumerate(PROJECTS):
+            if cc != c:
+                continue
+            title, desc, status, cta = tx[lang]
+            u = (url or "").replace("{lang}", lang)
+            attrs = f'href="{e(u)}" target="_blank" rel="noopener"' if u else 'href="#" aria-disabled="true"'
+            items.append(f'<li><a class="pv-item" data-p="{i}" {attrs}><span>{e(title)}</span><small>{e(status)}</small></a></li>')
+        cols.append(f'<div class="mega-cat"><p class="mega-h"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICONS[c]}</svg>{e(CATS[lang][c])}</p><ul>{"".join(items)}</ul></div>')
+    return f"""<div class="mega" id="mega" hidden>
+<div class="wrap mega-in">
+<div class="mega-list">{''.join(cols)}<p class="mega-hint">{e(L['mega_hint'])}</p></div>
+{preview_panel(lang, 'mega-pv')}
+</div>
+</div>"""
+
+
+def preview_panel(lang, cls):
+    L = LABELS[lang]
+    return f"""<div class="pv {cls}" aria-live="polite">
+<div class="pv-media"></div>
+<div class="pv-text">
+<p class="pv-cat"></p>
+<h3 class="pv-t"></h3>
+<p class="pv-d"></p>
+<p class="pv-s"></p>
+<a class="btn btn-accent pv-open" target="_blank" rel="noopener" href="#">{e(L['open'])} →</a>
+<p class="pv-none small">{e(L['no_link'])}</p>
+</div>
+</div>"""
+
+
+def map_section(lang):
+    L = LABELS[lang]
+    hubs = "".join(
+        f'<div class="hub t-{c}" data-hub="{c}"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICONS[c]}</svg><span>{e(CATS[lang][c])}</span></div>'
+        for c in CAT_ORDER)
+    nodes = []
+    for i, (c, url, stack, feat, tx) in enumerate(PROJECTS):
+        title = tx[lang][0]
+        u = (url or "").replace("{lang}", lang)
+        m = MEDIA.get(tx["it"][0])
+        img = f'<img src="/media/{m}/thumb.webp" alt="" loading="lazy" width="40" height="40">' if m else f'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICONS[c]}</svg>'
+        attrs = f'href="{e(u)}" target="_blank" rel="noopener"' if u else 'href="#" aria-disabled="true"'
+        nodes.append(f'<a class="node pv-item t-{c}" data-p="{i}" data-cat="{c}" data-feat="{feat}" {attrs}><span class="node-ico">{img}</span><span class="node-t">{e(title)}</span></a>')
+    return f"""<section class="mapview" id="mappa" aria-labelledby="map-h">
+<div class="wrap map-head"><h2 id="map-h">{e(L['map_h'])}</h2><p class="intro">{e(L['map_p'])}</p></div>
+<div class="map-scroll">
+<div class="map" data-lang="{lang}">
+<svg class="map-lines" aria-hidden="true"></svg>
+<a class="me-node" href="{T[lang]['cv']}"><picture><source srcset="/assets/martino.webp" type="image/webp"><img src="/assets/martino.jpg" alt="" width="84" height="84"></picture><span>Martino</span><small>{e(L['map_me'])}</small></a>
+{hubs}
+{''.join(nodes)}
+</div>
+</div>
+{preview_panel(lang, 'map-pv')}
+</section>"""
 
 
 def footer(lang):
@@ -143,6 +233,20 @@ MOCKS = {
 }
 
 
+def thumb_img(tx):
+    m = MEDIA.get(tx["it"][0])
+    return f'<img class="thumb-img" src="/media/{m}/thumb.webp" alt="" loading="lazy" width="640" height="360">' if m else ""
+
+
+def feat_media(title, kind, mocks, lang):
+    m = MEDIA.get(title)
+    if not m:
+        return mocks[kind]
+    vert = " vid-vert" if m in VERTICAL else ""
+    return (f'<div class="vid{vert}"><video muted loop playsinline preload="none" poster="/media/{m}/poster.webp" '
+            f'data-src="/media/{m}/preview.mp4" aria-hidden="true"></video></div>')
+
+
 def home(lang):
     t = T[lang]
     L = LABELS[lang]
@@ -182,7 +286,7 @@ def home(lang):
         cat = p[0]
         link = f'<a class="btn btn-dark" href="{e(url)}" target="_blank" rel="noopener">{e(cta)} <span aria-hidden="true">→</span></a>' if url else ""
         feats.append(f"""<article class="feat reveal" data-modes="{modes}">
-<div class="feat-visual t-{cat}">{mocks[kind]}</div>
+<div class="feat-visual t-{cat}">{feat_media(title, kind, mocks, lang)}</div>
 <div class="feat-text">
 <p class="feat-tag">{e(p[4][lang][0])} · <span>{e(p[2])}</span></p>
 <h3>{e(hook)}</h3>
@@ -204,7 +308,7 @@ def home(lang):
             u = url.replace("{lang}", lang)
             link = f'<a class="card-link" href="{e(u)}" target="_blank" rel="noopener">{e(cta)} <span aria-hidden="true">→</span></a>'
         cards.append(f"""<article class="card" data-cat="{c}" data-feat="{feat}">
-<div class="thumb t-{c}"><span>{e(cats[c])}</span><span class="pill">{e(status)}</span><svg class="thumb-ico" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICONS[c]}</svg></div>
+<div class="thumb t-{c}">{thumb_img(tx)}<span class="thumb-l">{e(cats[c])}</span><span class="pill">{e(status)}</span><svg class="thumb-ico" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICONS[c]}</svg></div>
 <div class="card-body">
 <h3>{e(title)}</h3>
 <p class="desc">{e(desc)}</p>
@@ -236,6 +340,7 @@ def home(lang):
 </div>
 </div>
 {header(lang, 'home')}
+{map_section(lang)}
 <main id="main">
 <section class="hero-wrap sec" id="top" data-modes="crt">
 <div class="glow" aria-hidden="true"></div>
@@ -255,7 +360,7 @@ def home(lang):
 <p class="eyebrow">{e(L['feat_eyebrow'])}</p>
 <h2 class="reveal">{e(L['feat_h'])}</h2>
 <div class="slider" data-autoplay="6500">
-<div class="feats" tabindex="0" aria-label="{e(L['feat_eyebrow'])}">{''.join(feats)}</div>
+<div class="sl-view" aria-roledescription="carousel" aria-label="{e(L['feat_eyebrow'])}"><div class="feats sl-track">{''.join(feats)}</div></div>
 <div class="slider-ctrl">
 <button type="button" class="sl-btn sl-prev" aria-label="{'Caso precedente' if lang == 'it' else 'Previous case'}"><span aria-hidden="true">←</span></button>
 <div class="sl-dots" role="group" aria-label="{'Scegli un caso' if lang == 'it' else 'Pick a case'}"></div>
@@ -351,6 +456,7 @@ def home(lang):
 </section>
 </main>
 {footer(lang)}
+<script type="application/json" id="pdata">{json.dumps(proj_data(lang), ensure_ascii=False).replace("</", "<\\/")}</script>
 <script type="application/ld+json">{person_ld(lang)}</script>
 <script src="/js/main.js" defer></script>
 </body>
