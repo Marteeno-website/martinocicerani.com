@@ -188,11 +188,7 @@ def map_section(lang):
     L = LABELS[lang]
     def hub(c):
         inner = f'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICONS[c]}</svg><span class="hub-l">{e(CATS[lang][c])}</span><span class="hub-s" aria-hidden="true">{e(SHORT[lang].get(c, CATS[lang][c]))}</span>'
-        if c != "giochi":
-            return f'<div class="hub t-{c}" data-hub="{c}">{inner}</div>'
-        # su mobile i giochi stanno in un elenco che si apre dal bottone
-        n = sum(1 for p in PROJECTS if p[0] == "giochi")
-        return f'<button type="button" class="hub hub-btn t-{c}" data-hub="{c}" aria-expanded="false" aria-controls="games-pop">{inner}<span class="hub-n">{n}</span><span class="hub-car" aria-hidden="true">▾</span></button>'
+        return f'<div class="hub t-{c}" data-hub="{c}">{inner}</div>'
     hubs = "".join(hub(c) for c in CAT_ORDER)
     games = []
     for i, (c, url, stack, feat, tx) in enumerate(PROJECTS):
@@ -200,9 +196,10 @@ def map_section(lang):
             continue
         u = (url or "").replace("{lang}", lang)
         m = MEDIA.get(tx["it"][0])
-        img = f'<img src="/media/{m}/thumb.webp" alt="" loading="lazy" width="32" height="32">' if m else ""
-        games.append(f'<li><a class="gp-item pv-item" data-p="{i}" data-feat="{feat}" href="{e(u)}" target="_blank" rel="noopener"><span class="gp-ico">{img}</span><span>{e(tx[lang][0])}</span></a></li>')
-    games_pop = f'<div class="games-pop" id="games-pop" hidden><ul>{"".join(games)}</ul></div>'
+        img = f'<img src="/media/{m}/thumb.webp" alt="" loading="lazy" width="40" height="40">' if m else f'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICONS[c]}</svg>'
+        games.append(f'<a class="gs-item pv-item" data-p="{i}" data-feat="{feat}" href="{e(u)}" target="_blank" rel="noopener"><span class="node-ico">{img}</span><span class="node-t">{e(tx[lang][0])}</span></a>')
+    # su mobile i giochi stanno in un riquadro che scorre di lato (3 visibili, barra sotto)
+    games_pop = f'<div class="games-strip" role="group" aria-label="{e(CATS[lang]["giochi"])}"><div class="gs-track">{"".join(games)}</div><div class="gs-bar" aria-hidden="true"><i></i></div></div>'
     nodes = []
     for i, (c, url, stack, feat, tx) in enumerate(PROJECTS):
         title = tx[lang][0]
