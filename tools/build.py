@@ -28,6 +28,14 @@ NEWS = {"it": {"title": "News tech e AI — Martino Cicerani", "desc": "Le news 
                "h": "News", "p": "News on AI and digital tools, newest first. I publish them here and on LinkedIn.",
                "empty": "The first news is coming soon.", "read": "Read", "btn": "News"}}
 SHORT = {"it": {"tool": "Tool"}, "en": {"tool": "Tools"}}
+# Lingua scelta: si ricorda e, se apri una pagina nell'altra lingua (es. un link a /cv/ dopo aver scelto EN), porta alla pagina equivalente.
+# Il selettore IT/EN aggiorna la scelta prima di cambiare pagina. Niente redirect per chi non ha mai scelto (motori di ricerca compresi).
+LANG_BOOT = ("<script>(function(){try{var c=document.documentElement.lang,s=localStorage.getItem('mc-lang');"
+             "if(s&&s!==c){var l=document.querySelector('link[rel=alternate][hreflang=\"'+s+'\"]');"
+             "if(l){location.replace(new URL(l.href).pathname+location.search+location.hash);return;}}"
+             "localStorage.setItem('mc-lang',c);"
+             "document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-setlang]');"
+             "if(a)localStorage.setItem('mc-lang',a.getAttribute('data-setlang'));},true);}catch(x){}})();</script>")
 # pioggia di caratteri stile matrix (canvas animato da main.js)
 RAIN = '<canvas class="rain" aria-hidden="true"></canvas>'
 
@@ -76,6 +84,7 @@ def head(lang, key, title, desc, noindex=False, boot=False):
 <link rel="preload" href="/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/style.css">
+{LANG_BOOT}
 {VIEW_BOOT if boot else ''}
 </head>"""
 
@@ -98,7 +107,7 @@ def header(lang, key):
     proj = (f'<button type="button" class="mega-btn" aria-expanded="false" aria-controls="mega">{e(L["projects"])} <span aria-hidden="true">▾</span></button>'
             if home else f'<a href="{base}#casi">{e(L["projects"])}</a>')
     langs = "".join(
-        f'<a href="{PAGES[key][l]}" hreflang="{l}" lang="{l}"{CURRENT if l == lang else ""}>{l.upper()}</a>'
+        f'<a href="{PAGES[key][l]}" hreflang="{l}" lang="{l}" data-setlang="{l}"{CURRENT if l == lang else ""}>{l.upper()}</a>'
         for l in ("it", "en"))
     sub = ""
     if home:
@@ -190,7 +199,7 @@ def map_section(lang):
     nb = PAGES["news"][lang]
     return f"""<section class="mapview" id="mappa" aria-labelledby="map-h">
 <div class="wrap map-head">
-<a class="news-btn" href="{nb}"><span class="nb-a nb-l" aria-hidden="true">‹</span><span class="nb-t">NEWS</span><span class="nb-a nb-r" aria-hidden="true">›</span></a>
+<a class="news-btn" href="{nb}"><span class="nb-a nb-l" aria-hidden="true">›</span><span class="nb-t">NEWS</span><span class="nb-a nb-r" aria-hidden="true">‹</span></a>
 <h2 id="map-h">{e(L['map_h'])}</h2><p class="intro"><span class="map-p-hover">{e(L['map_p'])}</span><span class="map-p-touch">{e(L['map_p_touch'])}</span></p>
 </div>
 <div class="map-scroll">

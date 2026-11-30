@@ -37,7 +37,7 @@
   /* ---------- nome in stile matrix: si riscrive ogni 5 secondi e al passaggio del mouse ---------- */
   (function () {
     var el = $('.mx-t'); if (!el || REDUCE) return;
-    var final = el.getAttribute('data-text'), glyphs = '01アイウエオカキクケコｱｲｳｴｵ#$%&*+<>';
+    var final = el.getAttribute('data-text'), glyphs = '01#$%&*+<>=/?{}[]';  // solo ASCII: stessa larghezza, la riga non va a capo
     var busy = false;
     function run() {
       if (busy || document.hidden) return; busy = true;
@@ -341,6 +341,8 @@
       size();
       var small = compact();
       map.classList.toggle('compact', small);
+      // mobile: sempre 5 colonne di progetti, anche sugli schermi più stretti
+      if (small) map.style.setProperty('--nw', Math.floor(map.clientWidth / 5) - 6 + 'px'); else map.style.removeProperty('--nw');
       var W = map.clientWidth, H = map.clientHeight, cx = W / 2, cy = H / 2;
       var R1x = W * (small ? 0.27 : 0.25), R1y = H * (small ? 0.28 : 0.25);
       me.style.left = cx + 'px'; me.style.top = cy + 'px';
@@ -363,7 +365,11 @@
           n.style.left = nx + 'px'; n.style.top = ny + 'px';
         });
       });
-      if (small) slots(W, H, cx, cy); else relax(W, H);
+      if (small && !slots(W, H, cx, cy)) { // caselle insufficienti: mappa un po' più alta e si rifà
+        map.style.height = (H + 70) + 'px'; H = map.clientHeight; cy = H / 2;
+        me.style.top = cy + 'px';
+        for (var tries = 0; tries < 4 && !slots(W, H, cx, cy); tries++) { map.style.height = (H + 70) + 'px'; H = map.clientHeight; cy = H / 2; me.style.top = cy + 'px'; }
+      } else if (!small) relax(W, H);
       var lines = '';
       hubs.forEach(function (h) {
         var hx = parseFloat(h.style.left), hy = parseFloat(h.style.top);
@@ -387,12 +393,13 @@
         var c = HP[h.getAttribute('data-hub')]; h.style.left = c[0] + 'px'; h.style.top = c[1] + 'px';
         boxes.push({ x: c[0], y: c[1], w: h.offsetWidth + 6, h: h.offsetHeight + 6 });
       });
-      var cols = Math.floor(W / nw), rows = Math.floor(H / nh), ox = (W - cols * nw) / 2, oy = (H - rows * nh) / 2, cells = [];
+      var cols = Math.max(1, Math.floor(W / nw)), rows = Math.floor(H / nh), ox = (W - cols * nw) / 2, oy = (H - rows * nh) / 2, cells = [];
       for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) {
         var x = ox + nw * (c + .5), y = oy + nh * (r + .5), free = true;
         boxes.forEach(function (b) { if (Math.abs(x - b.x) < (nw + b.w) / 2 - 2 && Math.abs(y - b.y) < (nh + b.h) / 2 - 2) free = false; });
         if (free) cells.push({ x: x, y: y });
       }
+      if (cells.length < nodes.length) return false;
       var groups = {}; nodes.forEach(function (n) { (groups[n.getAttribute('data-cat')] = groups[n.getAttribute('data-cat')] || []).push(n); });
       var order = Object.keys(groups).sort(function (a, b) { return groups[b].length - groups[a].length; }), left = true;
       while (left) {
@@ -411,6 +418,7 @@
           cells[best].used = true; n.style.left = cells[best].x + 'px'; n.style.top = cells[best].y + 'px';
         });
       }
+      return true;
     }
     // allontana i nodi che si sovrappongono (anche a hub e centro), restando dentro la mappa
     function relax(W, H) {
