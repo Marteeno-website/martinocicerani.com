@@ -15,69 +15,69 @@ CAT_ORDER = ["siti", "app", "giochi", "tool"]
 
 # (categoria, url o None, stack, in evidenza per: "c"=cliente "r"=recruiter, {it: (titolo, descrizione, stato, cta), en: (...)})
 PROJECTS = [
-    ("app", "https://ilcapodannodinainggolan.com/?guest&lang={lang}", "Supabase · GitHub Pages · PWA", "cr", {
+    ("app", "https://ilcapodannodinainggolan.com/?guest&lang={lang}", "Supabase · GitHub Pages · PWA", "crt", {
         "it": ("Il Capodanno di Nainggolan", "Web app full-stack per una lega di calcio amatoriale (circa 60 giocatori): classifiche, voti reciproci, statistiche e fantacalcio interno. Ruoli presidente, giocatore e ospite.", "In uso", "Entra come ospite"),
         "en": ("Il Capodanno di Nainggolan", "Full-stack web app for an amateur football league (about 60 players): standings, peer ratings, stats and an in-house fantasy league. President, player and guest roles.", "Live", "Enter as guest")}),
-    ("siti", "https://holidayhouse-terrazzagalba.com/", "HTML/CSS/JS · Netlify · JSON-LD", "cr", {
+    ("siti", "https://holidayhouse-terrazzagalba.com/", "HTML/CSS/JS · Netlify · JSON-LD", "crt", {
         "it": ("Terrazza Galba", "Sito bilingue della casa vacanze che gestisco a Terracina: galleria, recensioni, mappa, SEO con dati strutturati e Search Console.", "Online", "Vedi il sito"),
         "en": ("Terrazza Galba", "Bilingual website for the holiday home I manage in Terracina: gallery, reviews, map, SEO with structured data and Search Console.", "Live", "Visit the site")}),
-    ("siti", "https://holidayhouse-terrazzagalba.com/guida-ospiti", "HTML/JS · Netlify", "c", {
+    ("siti", "https://holidayhouse-terrazzagalba.com/guida-ospiti", "HTML/JS · Netlify", "ct", {
         "it": ("Guida ospiti Terrazza Galba", "Sito/app per gli ospiti: wifi, raccolta differenziata, check-out, guida della casa e della città.", "Online", "Apri la guida"),
         "en": ("Terrazza Galba guest guide", "Site/app for guests: wifi, recycling, check-out, house and city guide.", "Live", "Open the guide")}),
-    ("tool", "https://job-application-assistant-v2.netlify.app/", "Netlify Functions · Claude API · Chrome", "cr", {
+    ("tool", "https://job-application-assistant-v2.netlify.app/", "Netlify Functions · Claude API · Chrome", "rt", {
         "it": ("Job Application Assistant", "Estrazione degli annunci, tracciamento candidature, CV su misura da 19+ template ed estensione Chrome per LinkedIn. Circa 2.700 righe.", "Online", "Apri"),
         "en": ("Job Application Assistant", "Job post extraction, application tracking, tailored CVs from 19+ templates and a Chrome extension for LinkedIn. About 2,700 lines.", "Live", "Open")}),
-    ("tool", "https://cartesio89.github.io/traq-av/", "Audit framework", "r", {
-        "it": ("TRAQ+AV", "Tool di audit SEO con dettaglio GEO, l'ottimizzazione per i motori di risposta AI.", "In sviluppo", "Apri"),
-        "en": ("TRAQ+AV", "SEO audit tool with a GEO focus: optimisation for AI answer engines.", "In development", "Open")}),
-    ("app", GH + "Agent-patterns-pubblicazione-automatica", "Python · Claude API", "r", {
+    ("tool", "https://cartesio89.github.io/traq-av/", "Audit framework · GEO", "cr", {
+        "it": ("TRAQ+AV", "Audit SEO e GEO in cinque pilastri (Trust, Relevancy, Access, Quality, AI Visibility) con punteggio pesato e metriche su AI Overview, ChatGPT e Perplexity.", "In sviluppo", "Apri"),
+        "en": ("TRAQ+AV", "SEO and GEO audit across five pillars (Trust, Relevancy, Access, Quality, AI Visibility) with a weighted score and metrics on AI Overviews, ChatGPT and Perplexity.", "In development", "Open")}),
+    ("app", GH + "Agent-patterns-pubblicazione-automatica", "Python · Claude API", "crt", {
         "it": ("Agente personal branding", "Raccoglie news tech da YouTube e prepara post per LinkedIn, Instagram, TikTok e newsletter, con approvazione umana prima della pubblicazione.", "In sviluppo", "Vedi il codice"),
         "en": ("Personal branding agent", "Collects tech news from YouTube and drafts posts for LinkedIn, Instagram, TikTok and a newsletter, with human approval before publishing.", "In development", "See the code")}),
-    ("app", None, "Python · RAG · VPS · Telegram", "r", {
+    ("app", None, "Python · RAG · VPS · Telegram", "rt", {
         "it": ("AI Clone", "Clone conversazionale e agente autonomo su VPS: budget giornaliero, kill switch e approvazione umana via Telegram per ogni azione sensibile.", "In sviluppo", ""),
         "en": ("AI Clone", "Conversational clone and autonomous agent on a VPS: daily budget, kill switch and human approval via Telegram for every sensitive action.", "In development", "")}),
-    ("app", None, "Voiceflow · Claude API", "", {
+    ("app", None, "Voiceflow · Claude API", "r", {
         "it": ("Assistente personale Voiceflow", "Assistente conversazionale evoluto da un custom GPT, con test utenti, GDPR e ipotesi di prezzo.", "Prototipo", ""),
         "en": ("Voiceflow personal assistant", "Conversational assistant evolved from a custom GPT, with user tests, GDPR and pricing hypotheses.", "Prototype", "")}),
-    ("app", "https://cartesio89.github.io/Moneymanager-demo/", "IndexedDB · Supabase RLS", "c", {
+    ("app", "https://cartesio89.github.io/Moneymanager-demo/", "IndexedDB · Supabase RLS", "ct", {
         "it": ("Money Track", "Gestione delle spese personali arrivata alla versione 6.3: archivio locale e sincronizzazione cloud con sicurezza a livello di riga.", "Demo ospite", "Prova la demo"),
         "en": ("Money Track", "Personal finance tracker now at version 6.3: local storage and cloud sync with row-level security.", "Public demo", "Try the demo")}),
-    ("app", "https://cartesio89.github.io/documenti-casa-demo/", "PWA · Service Worker", "c", {
-        "it": ("Documenti di casa", "Archivio di fatture, contratti e bollette che funziona offline e si sincronizza quando torna la rete.", "Demo ospite", "Prova la demo"),
-        "en": ("Home documents", "Archive for bills, contracts and invoices that works offline and syncs when the connection returns.", "Demo", "Try the demo")}),
-    ("app", GH + "lista-personale", "PWA · GitHub API", "", {
-        "it": ("Lista personale", "To-do, viaggi, link e appunti installabile sul telefono: codice pubblico, dati in un repository privato, costo zero.", "In uso", "Vedi il codice"),
-        "en": ("Personal list", "To-dos, trips, links and notes, installable on the phone: public code, data in a private repository, zero cost.", "In use", "See the code")}),
-    ("tool", "https://image-resizer-mrmarteeno.netlify.app/", "React · Tailwind · Canvas", "c", {
+    ("app", "https://cartesio89.github.io/documenti-casa-demo/", "PWA · Service Worker", "ct", {
+        "it": ("Doc manager", "Bollette, rate, multe, garanzie e lavori di casa in un archivio con scadenze: funziona offline, si installa sul telefono. Demo con dati fittizi.", "Demo ospite", "Prova la demo"),
+        "en": ("Doc manager", "Bills, instalments, fines, warranties and home works in one archive with due dates: works offline, installs on the phone. Demo with fictional data.", "Demo", "Try the demo")}),
+    ("app", GH + "lista-personale", "PWA · GitHub API", "t", {
+        "it": ("To do list app", "Attività, scadenze, viaggi e collezioni in un'unica app installabile sul telefono: codice pubblico, dati in un repository privato, costo zero.", "In uso", "Vedi il codice"),
+        "en": ("To do list app", "Tasks, deadlines, trips and collections in one app installable on the phone: public code, data in a private repository, zero cost.", "In use", "See the code")}),
+    ("tool", "https://image-resizer-mrmarteeno.netlify.app/", "React · Tailwind · Canvas", "ct", {
         "it": ("Image Resizer", "Adatta i creativi ai formati delle piattaforme sotto i 500 KB, tutto nel browser.", "Online", "Apri"),
         "en": ("Image Resizer", "Fits creatives to platform formats under 500 KB, entirely in the browser.", "Live", "Open")}),
-    ("tool", "https://cartesio89.github.io/qr-generator/", "HTML/JS", "", {
-        "it": ("QR Code Generator", "Generatore di codici QR nel browser.", "Online", "Apri"),
-        "en": ("QR Code Generator", "In-browser QR code generator.", "Live", "Open")}),
-    ("giochi", "https://cartesio89.github.io/curva-del-faro/", "Three.js · Supabase", "", {
+    ("tool", "https://cartesio89.github.io/qr-generator/", "HTML/JS", "ct", {
+        "it": ("QR Code Generator", "Genera QR code per link, testo e contatti con un'icona personalizzata al centro, tutto nel browser.", "Online", "Apri"),
+        "en": ("QR Code Generator", "Generates QR codes for links, text and contacts with a custom icon in the centre, entirely in the browser.", "Live", "Open")}),
+    ("giochi", "https://cartesio89.github.io/curva-del-faro/", "Three.js · Supabase", "rt", {
         "it": ("Curva del Faro", "Gioco di guida 3D nel browser: strada infinita, auto sbloccabili, classifica per pista.", "Giocabile", "Gioca"),
         "en": ("Curva del Faro", "3D browser driving game: endless road, unlockable cars, per-track leaderboard.", "Playable", "Play")}),
-    ("giochi", "https://cartesio89.github.io/re-della-gabbia/", "Three.js · Supabase", "", {
+    ("giochi", "https://cartesio89.github.io/re-della-gabbia/", "Three.js · Supabase", "t", {
         "it": ("Re della Gabbia", "Calcio 3vs3 in gabbia con trick a combo, crescita dei giocatori e sfide tra amici.", "In sviluppo", "Prova la beta"),
         "en": ("Re della Gabbia", "3v3 cage football with combo tricks, player progression and challenges between friends.", "In development", "Try the beta")}),
-    ("giochi", "https://cartesio89.github.io/Klondike-rush-Boradgame-demo/", "HTML · Monte Carlo", "", {
+    ("giochi", "https://cartesio89.github.io/Klondike-rush-Boradgame-demo/", "HTML · Monte Carlo", "t", {
         "it": ("Klondike Rush", "Gioco da tavolo bilanciato con una simulazione Monte Carlo invece che a intuito. Demo digitale.", "Demo", "Apri la demo"),
         "en": ("Klondike Rush", "Board game balanced with a Monte Carlo simulation rather than by gut feeling. Digital demo.", "Demo", "Open the demo")}),
-    ("giochi", "https://claude.ai/artifact/44UiFELieP9mqxebfAVstt", "Gioco di carte · test digitale", "", {
+    ("giochi", "https://claude.ai/artifact/44UiFELieP9mqxebfAVstt", "Gioco di carte · test digitale", "t", {
         "it": ("Exfil Point", "Gioco di carte cooperativo da 2-5 giocatori: soldati in fuga verso il punto di estrazione, storie sempre diverse. Versione digitale per testarlo prima del tavolo; richiede login Claude.", "Prototipo", "Prova il test digitale"),
         "en": ("Exfil Point", "Cooperative card game for 2-5 players: soldiers racing to the extraction point, a different story every time. Digital version to playtest it before the table; requires a Claude login.", "Prototype", "Try the digital test")}),
-    ("giochi", "https://claude.ai/artifact/QTwJ6WgowaGo53vMKhziYW", "Claude artifact", "", {
-        "it": ("Gioco Tamagotchi", "Pet game con un dinosauro da accudire, rifinito in più versioni. Richiede login Claude.", "Prototipo", "Gioca"),
-        "en": ("Tamagotchi game", "Pet game with a dinosaur to look after, refined over several versions. Requires a Claude login.", "Prototype", "Play")}),
-    ("tool", GH + "robot-car-pad", "Arduino · Web Bluetooth", "", {
-        "it": ("Robot car pad", "Telecomando web per un robot Arduino, guidato dal telefono via Bluetooth.", "Funzionante", "Vedi il codice"),
-        "en": ("Robot car pad", "Web remote control for an Arduino robot, driven from the phone over Bluetooth.", "Working", "See the code")}),
-    ("siti", "https://cartesio89.github.io/piani-comunicazione/patarock/", "Piano di comunicazione", "r", {
-        "it": ("Campagna digital Wacko’s", "Campagna social per uno snack rivolta alla Gen Z: obiettivi, KPI, concept, timeline organica e paid, budget.", "Online", "Apri"),
-        "en": ("Wacko’s digital campaign", "Gen Z social campaign for a snack brand: objectives, KPIs, concepts, organic and paid timeline, budget.", "Live", "Open")}),
-    ("siti", "https://cartesio89.github.io/piani-comunicazione/slamp/", "Piano di comunicazione", "r", {
-        "it": ("Slamp — luxury design", "Piano di marketing e comunicazione: competitor, SWOT, personas, calendario editoriale, KPI, budget.", "Online", "Apri"),
-        "en": ("Slamp — luxury design", "Marketing and communication plan: competitors, SWOT, personas, editorial calendar, KPIs, budget.", "Live", "Open")}),
+    ("giochi", "https://claude.ai/artifact/QTwJ6WgowaGo53vMKhziYW", "Claude artifact", "t", {
+        "it": ("Tamagotchi", "Pet game con un dinosauro da accudire, rifinito in più versioni. Richiede login Claude.", "Prototipo", "Gioca"),
+        "en": ("Tamagotchi", "Pet game with a dinosaur to look after, refined over several versions. Requires a Claude login.", "Prototype", "Play")}),
+    ("tool", GH + "robot-car-pad", "Arduino · Web Bluetooth", "t", {
+        "it": ("Robot Car Pad", "Telecomando web via Bluetooth per un robot Arduino: joystick, radar a ultrasuoni e nove modalità, tra cui evita ostacoli, segui la linea e parcheggio.", "Funzionante", "Vedi il codice"),
+        "en": ("Robot Car Pad", "Web remote over Bluetooth for an Arduino robot: joystick, ultrasonic radar and nine modes, including obstacle avoidance, line following and parking.", "Working", "See the code")}),
+    ("siti", "https://cartesio89.github.io/piani-comunicazione/patarock/", "Social campaign · PDF · 21 slides", "r", {
+        "it": ("Patarock: campagna Marketing", "Proposta di campagna social per la Gen Z (Skuola.net per Patarock): obiettivi, KPI, due concept, social menu, timeline organica e paid, budget. Esercizio personale.", "Online", "Apri"),
+        "en": ("Patarock: marketing campaign", "Gen Z social campaign proposal (Skuola.net for Patarock): objectives, KPIs, two concepts, social menu, organic and paid timeline, budget. Personal exercise.", "Live", "Open")}),
+    ("siti", "https://cartesio89.github.io/piani-comunicazione/slamp/", "Communication plan · PDF · 17 slides", "r", {
+        "it": ("Slamp: proposta Marketing & communication", "Piano di comunicazione per la collezione Fiorella: prodotto e competitor, SWOT, target e personas, strategia online e offline, calendario editoriale, KPI e budget. Esercizio personale.", "Online", "Apri"),
+        "en": ("Slamp: marketing & communication proposal", "Communication plan for the Fiorella collection: product and competitors, SWOT, target and personas, online and offline strategy, editorial calendar, KPIs and budget. Personal exercise.", "Live", "Open")}),
 ]
 
 # Esperienze dal CV
@@ -273,26 +273,24 @@ TERMINAL = {
  },
 }
 
-# Casi in evidenza: titolo progetto (deve esistere in PROJECTS), tipo di anteprima, viste in cui appare, testi
+# Slider dei progetti: titolo (deve esistere in PROJECTS, titolo italiano) e frase di apertura IT/EN, nell'ordine di scorrimento
 FEATURED = [
- ("Il Capodanno di Nainggolan", "app", "crt", {
-   "it": ("60 amici, una lega vera.", "Risultati, voti e classifiche erano sparsi tra chat e fogli Excel.", "Una web app installabile con ruoli presidente, giocatore e ospite, voti entro 48 ore e un fantacalcio con quotazioni che cambiano con le prestazioni.", "Usata ogni settimana da circa 60 giocatori.", "Entra come ospite"),
-   "en": ("60 friends, a real league.", "Scores, ratings and standings were scattered across chats and spreadsheets.", "An installable web app with president, player and guest roles, ratings within 48 hours and a fantasy league whose prices follow performance.", "Used every week by about 60 players.", "Enter as guest")}),
- ("Terrazza Galba", "site", "ct", {
-   "it": ("Una casa vacanze che si trova su Google.", "Dipendere solo da Airbnb voleva dire non avere un canale proprio.", "Sito bilingue con galleria, recensioni, mappa e contatto diretto, più una guida digitale per gli ospiti.", "SEO con dati strutturati e Search Console, contenuti aggiornabili senza toccare il codice.", "Vedi il sito"),
-   "en": ("A holiday home people can find on Google.", "Relying only on Airbnb meant having no channel of its own.", "Bilingual site with gallery, reviews, map and direct contact, plus a digital guest guide.", "SEO with structured data and Search Console, content editable without touching the code.", "Visit the site")}),
- ("Job Application Assistant", "tool", "r", {
-   "it": ("Candidature su misura, in serie.", "Adattare CV e lettera a ogni annuncio richiedeva ore.", "Un'app con estensione Chrome che estrae l'annuncio, genera CV su misura da 19+ template e traccia gli esiti.", "Circa 2.700 righe, in uso per la mia ricerca di lavoro.", "Apri l'app"),
-   "en": ("Tailored applications, at scale.", "Adapting CV and cover letter to every job post took hours.", "An app with a Chrome extension that extracts the post, generates tailored CVs from 19+ templates and tracks outcomes.", "About 2,700 lines, in use for my own job search.", "Open the app")}),
- ("Documenti di casa", "docs", "c", {
-   "it": ("Ogni bolletta, ritrovata in due tocchi.", "Fatture, contratti e lavori di casa erano sparsi tra mail e cassetti.", "Un archivio installabile che funziona anche offline e si sincronizza quando torna la rete.", "Demo pubblica con dati finti, dati reali tenuti separati.", "Prova la demo"),
-   "en": ("Every bill, found in two taps.", "Invoices, contracts and home works were scattered across emails and drawers.", "An installable archive that works offline and syncs when the connection returns.", "Public demo with fake data, real data kept separate.", "Try the demo")}),
- ("TRAQ+AV", "chart", "r", {
-   "it": ("SEO per i motori di risposta AI.", "La SEO classica non dice come un brand compare nelle risposte di ChatGPT e simili.", "Un framework di audit che misura la visibilità di un sito sia su Google sia nei motori generativi (GEO).", "In sviluppo, nato dal mio lavoro quotidiano sulla SEO.", "Apri il progetto"),
-   "en": ("SEO for AI answer engines.", "Classic SEO doesn't tell you how a brand shows up in ChatGPT-style answers.", "An audit framework measuring a site's visibility both on Google and in generative engines (GEO).", "In development, born from my day-to-day SEO work.", "Open the project")}),
- ("Curva del Faro", "game", "t", {
-   "it": ("Un gioco di guida 3D, nel browser.", "Volevo capire fin dove arriva il 3D senza installare nulla.", "Strada infinita generata a caso, auto sbloccabili e classifica per pista, giocabile da un link.", "Three.js e Supabase, zero installazioni.", "Gioca ora"),
-   "en": ("A 3D driving game, in the browser.", "I wanted to see how far 3D goes without installing anything.", "Randomly generated endless road, unlockable cars and per-track leaderboard, playable from a link.", "Three.js and Supabase, nothing to install.", "Play now")}),
+ ("Il Capodanno di Nainggolan", "60 amici, una lega vera.", "60 friends, a real league."),
+ ("Terrazza Galba", "Una casa vacanze che si trova su Google.", "A holiday home people can find on Google."),
+ ("Guida ospiti Terrazza Galba", "La guida della casa, in tasca agli ospiti.", "The house guide, in the guests' pocket."),
+ ("TRAQ+AV", "SEO per i motori di risposta AI.", "SEO for AI answer engines."),
+ ("Curva del Faro", "Un gioco di guida 3D, nel browser.", "A 3D driving game, in the browser."),
+ ("Money Track", "Le spese personali, sotto controllo.", "Personal spending, under control."),
+ ("To do list app", "Attività, viaggi e collezioni in un'app sola.", "Tasks, trips and collections in one app."),
+ ("Doc manager", "Ogni bolletta, ritrovata in due tocchi.", "Every bill, found in two taps."),
+ ("Tamagotchi", "Un dinosauro da accudire.", "A dinosaur to look after."),
+ ("Image Resizer", "Un creativo, tutti i formati social.", "One creative, every social format."),
+ ("QR Code Generator", "QR code con il tuo logo al centro.", "QR codes with your logo in the middle."),
+ ("Klondike Rush", "Un gioco da tavolo bilanciato con i numeri.", "A board game balanced with numbers."),
+ ("Exfil Point", "Un gioco di carte testato prima di stamparlo.", "A card game playtested before printing."),
+ ("Robot Car Pad", "Un robot Arduino guidato dal telefono.", "An Arduino robot driven from the phone."),
+ ("Patarock: campagna Marketing", "Una campagna social per la Gen Z.", "A social campaign for Gen Z."),
+ ("Slamp: proposta Marketing & communication", "Un piano di comunicazione per il design di lusso.", "A communication plan for luxury design."),
 ]
 
 LABELS = {
@@ -331,14 +329,18 @@ FAQ = {
 # media di anteprima (cartella /media/<slug>/: preview.mp4, poster.webp, thumb.webp)
 MEDIA = {"Il Capodanno di Nainggolan": "capodanno", "Terrazza Galba": "terrazza", "Guida ospiti Terrazza Galba": "guida",
          "Money Track": "money", "Job Application Assistant": "jobapp", "Curva del Faro": "curva", "Klondike Rush": "klondike",
-         "Gioco Tamagotchi": "rexy"}
+         "Tamagotchi": "rexy", "TRAQ+AV": "traq", "QR Code Generator": "qr", "Image Resizer": "resizer", "Exfil Point": "exfil",
+         "To do list app": "lista", "Robot Car Pad": "robot", "Patarock: campagna Marketing": "patarock",
+         "Slamp: proposta Marketing & communication": "slamp", "Doc manager": "docs"}
 VERTICAL = {"rexy"}  # video in verticale (telefono)
 
 LABELS["it"].update({"layout": "Layout", "layouts": [("page", "One page"), ("map", "Mappa")], "for": "Per chi",
     "projects": "Progetti", "mega_hint": "Passa sopra un progetto per l'anteprima, clicca per aprirlo.", "open": "Apri",
     "map_h": "Mappa dei progetti", "map_p": "Ogni nodo è un progetto: passaci sopra per l'anteprima, cliccalo per aprirlo.",
+    "map_p_touch": "Tocca un progetto per l'anteprima, toccalo di nuovo per aprirlo.",
     "map_me": "Chi sono", "no_link": "Demo non pubblica", "close": "Chiudi", "settings": "Vista"})
 LABELS["en"].update({"layout": "Layout", "layouts": [("page", "One page"), ("map", "Map")], "for": "For",
     "projects": "Projects", "mega_hint": "Hover a project for a preview, click to open it.", "open": "Open",
     "map_h": "Project map", "map_p": "Every node is a project: hover for a preview, click to open it.",
+    "map_p_touch": "Tap a project for a preview, tap again to open it.",
     "map_me": "About me", "no_link": "No public demo", "close": "Close", "settings": "View"})

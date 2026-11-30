@@ -42,7 +42,7 @@ COOKIE = {
 "it": ("Cookie policy", [
  ("In breve", ["Questo sito <strong>non usa cookie</strong> di profilazione, di analisi o di terze parti. Per questo non trovi un banner per il consenso: non c'è nulla da accettare o rifiutare."]),
  ("Cosa salva il sito nel tuo browser", [
-   "Un solo dato tecnico nella memoria locale del browser (<code>localStorage</code>): la vista che scegli all'ingresso (cliente, recruiter o tutto), con la chiave <code>mc-view</code>. Serve solo a non farti ripetere la scelta. Non contiene dati personali, non viene inviato a nessun server e puoi cancellarlo svuotando i dati del sito dal browser.",
+   "Due dati tecnici nella memoria locale del browser (<code>localStorage</code>): la vista che scegli all'ingresso (cliente, recruiter o tutto), con la chiave <code>mc-view</code>, e il layout (one page o mappa), con la chiave <code>mc-layout</code>. Servono solo a non farti ripetere la scelta. Non contengono dati personali, non vengono inviati a nessun server e puoi cancellarli svuotando i dati del sito dal browser.",
    "È uno strumento tecnico strettamente necessario al servizio che chiedi: secondo l'art. 122 del Codice privacy e le Linee guida del Garante del 10 giugno 2021 non richiede consenso."]),
  ("Servizi esterni", ["I caratteri tipografici sono ospitati su questo sito. Il modulo contatti è gestito dall'hosting (Netlify) senza cookie di tracciamento. Se in futuro aggiungerò strumenti di analisi, aggiornerò questa pagina e chiederò il tuo consenso con un banner che permette di rifiutare con un clic."]),
  ("Contatti", ["Per domande: <a href=\"mailto:{email}\">{email}</a>. Vedi anche l'<a href=\"/privacy/\">informativa privacy</a>."]),
@@ -50,7 +50,7 @@ COOKIE = {
 "en": ("Cookie policy", [
  ("In short", ["This site <strong>uses no cookies</strong> for profiling, analytics or third parties. That's why there is no consent banner: there is nothing to accept or reject."]),
  ("What the site stores in your browser", [
-   "A single technical item in the browser's local storage (<code>localStorage</code>): the view you pick on arrival (client, recruiter or everything), under the key <code>mc-view</code>. It only spares you from choosing again. It holds no personal data, is never sent to any server, and you can delete it by clearing the site's data in your browser.",
+   "Two technical items in the browser's local storage (<code>localStorage</code>): the view you pick on arrival (client, recruiter or everything), under the key <code>mc-view</code>, and the layout (one page or map), under the key <code>mc-layout</code>. They only spare you from choosing again. They hold no personal data, are never sent to any server, and you can delete them by clearing the site's data in your browser.",
    "It is a technical tool strictly necessary for the service you request, so under Art. 122 of the Italian Privacy Code and the Garante's guidelines of 10 June 2021 it needs no consent."]),
  ("External services", ["Fonts are hosted on this site. The contact form is handled by the host (Netlify) without tracking cookies. If I add analytics in the future, I will update this page and ask for your consent with a banner that lets you refuse in one click."]),
  ("Contact", ["Questions: <a href=\"mailto:{email}\">{email}</a>. See also the <a href=\"/en/privacy/\">privacy notice</a>."]),

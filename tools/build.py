@@ -19,7 +19,17 @@ PAGES = {
     "privacy": {"it": "/privacy/", "en": "/en/privacy/"},
     "cookie": {"it": "/cookie/", "en": "/en/cookies/"},
     "thanks": {"it": "/grazie/", "en": "/en/thanks/"},
+    "news": {"it": "/news/", "en": "/en/news/"},
 }
+NEWS = {"it": {"title": "News tech e AI — Martino Cicerani", "desc": "Le news su AI e strumenti digitali selezionate e commentate da Martino Cicerani, dalla più recente.",
+               "h": "News", "p": "Notizie su AI e strumenti digitali, dalla più recente. Le pubblico qui e su LinkedIn.",
+               "empty": "Le prime news arrivano a breve.", "read": "Leggi", "btn": "News"},
+        "en": {"title": "Tech and AI news — Martino Cicerani", "desc": "News on AI and digital tools selected and commented by Martino Cicerani, newest first.",
+               "h": "News", "p": "News on AI and digital tools, newest first. I publish them here and on LinkedIn.",
+               "empty": "The first news is coming soon.", "read": "Read", "btn": "News"}}
+SHORT = {"it": {"tool": "Tool"}, "en": {"tool": "Tools"}}
+# pioggia di caratteri stile matrix (canvas animato da main.js)
+RAIN = '<canvas class="rain" aria-hidden="true"></canvas>'
 
 CRANE = ('<svg class="crane" width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="currentColor" '
          'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
@@ -150,7 +160,8 @@ def mega_menu(lang):
 
 def preview_panel(lang, cls):
     L = LABELS[lang]
-    return f"""<div class="pv {cls}" aria-live="polite">
+    x = f'<button type="button" class="pv-x" aria-label="{e(L["close"])}">×</button>' if cls == "map-pv" else ""
+    return f"""<div class="pv {cls}" aria-live="polite">{x}
 <div class="pv-media"></div>
 <div class="pv-text">
 <p class="pv-cat"></p>
@@ -166,7 +177,7 @@ def preview_panel(lang, cls):
 def map_section(lang):
     L = LABELS[lang]
     hubs = "".join(
-        f'<div class="hub t-{c}" data-hub="{c}"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICONS[c]}</svg><span>{e(CATS[lang][c])}</span></div>'
+        f'<div class="hub t-{c}" data-hub="{c}"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICONS[c]}</svg><span class="hub-l">{e(CATS[lang][c])}</span><span class="hub-s" aria-hidden="true">{e(SHORT[lang].get(c, CATS[lang][c]))}</span></div>'
         for c in CAT_ORDER)
     nodes = []
     for i, (c, url, stack, feat, tx) in enumerate(PROJECTS):
@@ -176,12 +187,16 @@ def map_section(lang):
         img = f'<img src="/media/{m}/thumb.webp" alt="" loading="lazy" width="40" height="40">' if m else f'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICONS[c]}</svg>'
         attrs = f'href="{e(u)}" target="_blank" rel="noopener"' if u else 'href="#" aria-disabled="true"'
         nodes.append(f'<a class="node pv-item t-{c}" data-p="{i}" data-cat="{c}" data-feat="{feat}" {attrs}><span class="node-ico">{img}</span><span class="node-t">{e(title)}</span></a>')
+    nb = PAGES["news"][lang]
     return f"""<section class="mapview" id="mappa" aria-labelledby="map-h">
-<div class="wrap map-head"><h2 id="map-h">{e(L['map_h'])}</h2><p class="intro">{e(L['map_p'])}</p></div>
+<div class="wrap map-head">
+<a class="news-btn" href="{nb}"><span class="nb-a nb-l" aria-hidden="true">‹</span><span class="nb-t">NEWS</span><span class="nb-a nb-r" aria-hidden="true">›</span></a>
+<h2 id="map-h">{e(L['map_h'])}</h2><p class="intro"><span class="map-p-hover">{e(L['map_p'])}</span><span class="map-p-touch">{e(L['map_p_touch'])}</span></p>
+</div>
 <div class="map-scroll">
 <div class="map" data-lang="{lang}">
 <svg class="map-lines" aria-hidden="true"></svg>
-<a class="me-node" href="{T[lang]['cv']}"><picture><source srcset="/assets/martino.webp" type="image/webp"><img src="/assets/martino.jpg" alt="" width="84" height="84"></picture><span>Martino</span><small>{e(L['map_me'])}</small></a>
+<a class="me-node mxbg" href="{T[lang]['cv']}">{RAIN}<picture><source srcset="/assets/martino.webp" type="image/webp"><img src="/assets/martino.jpg" alt="" width="84" height="84"></picture><span>Martino Cicerani</span><small>{e(ROLE[lang])}</small></a>
 {hubs}
 {''.join(nodes)}
 </div>
@@ -243,7 +258,7 @@ def feat_media(title, kind, mocks, lang):
     if not m:
         return mocks[kind]
     vert = " vid-vert" if m in VERTICAL else ""
-    return (f'<div class="vid{vert}"><video muted loop playsinline preload="none" poster="/media/{m}/poster.webp" '
+    return (f'<div class="vid{vert}"><video muted loop playsinline preload="none" data-poster="/media/{m}/poster.webp" '
             f'data-src="/media/{m}/preview.mp4" aria-hidden="true"></video></div>')
 
 
@@ -277,24 +292,21 @@ def home(lang):
         for a, b in t["stats"])
     creds = "".join(f"<li>{e(c)}</li>" for c in (CREDS if lang == "it" else CREDS_EN))
     tags = "".join(f"<li>{e(x)}</li>" for x in TAGS)
-    # casi in evidenza
+    # slider dei progetti
     feats = []
-    for title, kind, modes, tx in FEATURED:
+    for k, (title, hook_it, hook_en) in enumerate(FEATURED):
         p = by_title[title]
-        url = (p[1] or "").replace("{lang}", lang)
-        hook, prob, sol, res, cta = tx[lang]
-        cat = p[0]
+        cat, url, stack = p[0], (p[1] or "").replace("{lang}", lang), p[2]
+        name, desc, status, cta = p[4][lang]
         link = f'<a class="btn btn-dark" href="{e(url)}" target="_blank" rel="noopener">{e(cta)} <span aria-hidden="true">→</span></a>' if url else ""
-        feats.append(f"""<article class="feat reveal" data-modes="{modes}">
-<div class="feat-visual t-{cat}">{feat_media(title, kind, mocks, lang)}</div>
+        feats.append(f"""<article class="feat" aria-roledescription="slide" aria-label="{k + 1} / {len(FEATURED)}">
+<div class="feat-visual t-{cat}">{feat_media(title, 'app', mocks, lang)}</div>
 <div class="feat-text">
-<p class="feat-tag">{e(p[4][lang][0])} · <span>{e(p[2])}</span></p>
-<h3>{e(hook)}</h3>
-<dl>
-<div><dt>{e(L['problem'])}</dt><dd>{e(prob)}</dd></div>
-<div><dt>{e(L['solution'])}</dt><dd>{e(sol)}</dd></div>
-<div><dt>{e(L['result'])}</dt><dd>{e(res)}</dd></div>
-</dl>
+<p class="feat-tag">{e(cats[cat])} · <span>{e(status)}</span></p>
+<h3>{e(hook_it if lang == 'it' else hook_en)}</h3>
+<p class="feat-name">{e(name)}</p>
+<p class="feat-desc">{e(desc)}</p>
+<p class="feat-stack">{e(stack)}</p>
 {link}
 </div>
 </article>""")
@@ -345,8 +357,8 @@ def home(lang):
 <section class="hero-wrap sec" id="top" data-modes="crt">
 <div class="glow" aria-hidden="true"></div>
 <div class="wrap hero">
-<div class="hero-text"><div class="me"><picture><source srcset="/assets/martino.webp" type="image/webp"><img class="avatar" src="/assets/martino.jpg" width="204" height="204" alt="{e(ALT[lang])}"></picture><div><strong>Martino Cicerani</strong><span>{e(ROLE[lang])}</span></div></div>{''.join(heroes)}</div>
-<div class="term reveal" aria-hidden="true"><div class="term-bar"><i></i><i></i><i></i><span>martino@ai ~ </span></div>{terms}</div>
+<div class="hero-text"><a class="me mxbg" href="{t['cv']}">{RAIN}<picture><source srcset="/assets/martino.webp" type="image/webp"><img class="avatar" src="/assets/martino.jpg" width="204" height="204" alt="{e(ALT[lang])}"></picture><div><strong>Martino Cicerani</strong><span>{e(ROLE[lang])}</span></div></a>{''.join(heroes)}</div>
+<div class="term news-box reveal"><div class="term-bar"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><a class="news-h" href="{PAGES['news'][lang]}">NEWS <span aria-hidden="true">→</span></a></div><div class="news-idle" aria-hidden="true">{terms}</div><ol class="news-list" data-lang="{lang}" data-src="/data/articoli.json" hidden></ol></div>
 </div>
 <div class="wrap stats">{stats}</div>
 <div class="wrap creds"><span>{e(L['creds'])}</span><ul>{creds}</ul></div>
@@ -359,11 +371,12 @@ def home(lang):
 <section class="wrap section sec" id="casi" data-modes="crt">
 <p class="eyebrow">{e(L['feat_eyebrow'])}</p>
 <h2 class="reveal">{e(L['feat_h'])}</h2>
-<div class="slider" data-autoplay="6500">
-<div class="sl-view" aria-roledescription="carousel" aria-label="{e(L['feat_eyebrow'])}"><div class="feats sl-track">{''.join(feats)}</div></div>
+<div class="slider" data-autoplay="5500">
+<div class="sl-view" tabindex="0" aria-roledescription="carousel" aria-label="{e(L['feat_eyebrow'])}"><div class="sl-track">{''.join(feats)}</div></div>
 <div class="slider-ctrl">
 <button type="button" class="sl-btn sl-prev" aria-label="{'Caso precedente' if lang == 'it' else 'Previous case'}"><span aria-hidden="true">←</span></button>
-<div class="sl-dots" role="group" aria-label="{'Scegli un caso' if lang == 'it' else 'Pick a case'}"></div>
+<div class="sl-dots" role="group" aria-label="{'Scegli un progetto' if lang == 'it' else 'Pick a project'}"></div>
+<span class="sl-count" aria-live="polite"></span>
 <button type="button" class="sl-btn sl-next" aria-label="{'Caso successivo' if lang == 'it' else 'Next case'}"><span aria-hidden="true">→</span></button>
 <button type="button" class="sl-btn sl-play" aria-pressed="true" aria-label="{'Pausa scorrimento automatico' if lang == 'it' else 'Pause autoplay'}" data-l-pause="{'Pausa scorrimento automatico' if lang == 'it' else 'Pause autoplay'}" data-l-play="{'Avvia scorrimento automatico' if lang == 'it' else 'Start autoplay'}"><span aria-hidden="true">❚❚</span></button>
 </div>
@@ -427,6 +440,7 @@ def home(lang):
 <h2>{e(t['art_h'])}</h2>
 <p class="intro">{e(t['art_p'])}</p>
 <div class="articles" data-lang="{lang}" data-empty="{e(t['art_empty'])}" data-src="/data/articoli.json"></div>
+<p class="more"><a href="{PAGES['news'][lang]}">{'Tutte le news' if lang == 'it' else 'All news'} →</a></p>
 </div>
 </section>
 
@@ -520,6 +534,25 @@ def legal_page(lang, key, data):
 """
 
 
+def news_page(lang):
+    n = NEWS[lang]
+    return f"""{head(lang, 'news', n['title'], n['desc'])}
+<body>
+<a class="skip" href="#main">{e(T[lang]['skip'])}</a>
+{header(lang, 'news')}
+<main id="main" class="wrap section news-page">
+<p class="eyebrow">martinocicerani.com</p>
+<h1 class="h1">{e(n['h'])}</h1>
+<p class="intro">{e(n['p'])}</p>
+<ol class="news-all" data-lang="{lang}" data-src="/data/articoli.json" data-empty="{e(n['empty'])}" data-read="{e(n['read'])}"></ol>
+</main>
+{footer(lang)}
+<script src="/js/main.js" defer></script>
+</body>
+</html>
+"""
+
+
 def thanks_page(lang):
     t = T[lang]
     return f"""{head(lang, 'thanks', t['thanks_h'] + ' — Martino Cicerani', t['thanks_p'], noindex=True)}
@@ -534,7 +567,7 @@ def thanks_page(lang):
 
 def sitemap():
     urls = []
-    for key in ("home", "cv", "privacy", "cookie"):
+    for key in ("home", "cv", "news", "privacy", "cookie"):
         alts = "".join(f'\n    <xhtml:link rel="alternate" hreflang="{l}" href="{SITE}{PAGES[key][l]}"/>' for l in ("it", "en"))
         for l in ("it", "en"):
             urls.append(f"  <url><loc>{SITE}{PAGES[key][l]}</loc>{alts}</url>")
@@ -558,5 +591,6 @@ if __name__ == "__main__":
         write(PAGES["privacy"][lang], legal_page(lang, "privacy", legal.PRIVACY))
         write(PAGES["cookie"][lang], legal_page(lang, "cookie", legal.COOKIE))
         write(PAGES["thanks"][lang], thanks_page(lang))
+        write(PAGES["news"][lang], news_page(lang))
     write("sitemap.xml", sitemap())
     print("ok")
