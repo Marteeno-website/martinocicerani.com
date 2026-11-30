@@ -349,7 +349,7 @@
       me.style.left = cx + 'px'; me.style.top = cy + 'px';
       if (small) {
         for (var tries = 0; tries < 6 && !slots(W, H, cx); tries++) { map.style.height = (H + 70) + 'px'; H = map.clientHeight; }
-        H = map.clientHeight;
+        H = map.clientHeight; cy = parseFloat(me.style.top); // il centro su mobile non è a metà: i rami partono da lì
       } else {
         var R1x = W * 0.26, R1y = H * 0.29;
         // prima tutti gli hub, poi i progetti (quelli con doppio percorso stanno tra i loro due hub)
@@ -400,7 +400,7 @@
       vis.forEach(function (n) { nh = Math.max(nh, n.offsetHeight); }); nh += 4;
       var sh = strip ? strip.offsetHeight : 0, sw = strip ? strip.offsetWidth : 0;
       // in alto due file di progetti (Siti e App), sotto una fila più i lati del centro (Tool e Marketing)
-      var y0 = 16, stripY = y0 + nh * 2 + 6 + sh / 2, hubTop = stripY + sh / 2 + 6 + hh / 2, cy = hubTop + hh / 2 + 12 + mh / 2, hubBot = cy + mh / 2 + 12 + hh / 2;
+      var y0 = 16, stripY = y0 + nh * 2 + 4 + sh / 2, hubTop = stripY + sh / 2 + 6 + hh / 2, cy = hubTop + hh / 2 + 12 + mh / 2, hubBot = cy + mh / 2 + 12 + hh / 2;
       var need = Math.ceil(hubBot + hh / 2 + 4 + nh + 10);
       if (H < need) { map.style.height = need + 'px'; H = need; }
       me.style.left = cx + 'px'; me.style.top = cy + 'px';
@@ -479,12 +479,32 @@
     }
     // riquadro dei giochi (solo mobile e tablet): barra di scorrimento disegnata, così si vede anche dove il browser la nasconde
     var strip = $('.games-strip', map), gTrack = strip && $('.gs-track', strip), gThumb = strip && $('.gs-bar i', strip);
+    var gBar = strip && $('.gs-bar', strip), dragging = false;
     function bar() {
       if (!gTrack) return;
-      var vw = gTrack.clientWidth, tw = gTrack.scrollWidth || 1;
-      gThumb.style.width = (100 * vw / tw) + '%';
+      var vw = gTrack.clientWidth, tw = gTrack.scrollWidth || 1, bw = gBar.clientWidth, thw = Math.max(28, bw * vw / tw);
+      gThumb.style.width = thw + 'px';
+      gThumb.style.transform = 'translateX(' + (tw > vw ? gTrack.scrollLeft / (tw - vw) * (bw - thw) : 0) + 'px)';
       gTrack.classList.toggle('end', gTrack.scrollLeft + vw >= tw - 2); // in fondo: niente sfumatura a destra
-      gThumb.style.transform = 'translateX(' + (gTrack.scrollLeft / tw * gTrack.parentNode.querySelector('.gs-bar').clientWidth) + 'px)';
+    }
+    function barTo(clientX) {
+      var r = gBar.getBoundingClientRect(), thw = gThumb.offsetWidth;
+      var f = Math.min(1, Math.max(0, (clientX - r.left - thw / 2) / Math.max(1, r.width - thw)));
+      gTrack.scrollLeft = f * (gTrack.scrollWidth - gTrack.clientWidth);
+    }
+    if (gBar) {
+      gBar.addEventListener('pointerdown', function (e) {
+        dragging = true; gTrack.style.scrollSnapType = 'none'; gBar.setPointerCapture(e.pointerId); barTo(e.clientX); e.preventDefault();
+      });
+      gBar.addEventListener('pointermove', function (e) { if (dragging) barTo(e.clientX); });
+      ['pointerup', 'pointercancel'].forEach(function (ev) {
+        gBar.addEventListener(ev, function () {
+          if (!dragging) return; dragging = false;
+          // al rilascio si aggancia al gioco più vicino
+          var w = gTrack.querySelector('.gs-item').offsetWidth + 3, k = Math.round(gTrack.scrollLeft / w);
+          gTrack.style.scrollSnapType = ''; gTrack.scrollTo({ left: k * w, behavior: REDUCE ? 'auto' : 'smooth' });
+        });
+      });
     }
     if (gTrack) gTrack.addEventListener('scroll', bar, { passive: true });
     function hot(i) { $$('.l2', svg).forEach(function (l) { l.classList.toggle('hot', l.getAttribute('data-p') === String(i)); }); }
