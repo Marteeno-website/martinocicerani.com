@@ -371,7 +371,7 @@ def home(lang):
 <section class="wrap section sec" id="casi" data-modes="crt">
 <p class="eyebrow">{e(L['feat_eyebrow'])}</p>
 <h2 class="reveal">{e(L['feat_h'])}</h2>
-<div class="slider" data-autoplay="5500">
+<div class="slider" data-autoplay="5000">
 <div class="sl-view" tabindex="0" aria-roledescription="carousel" aria-label="{e(L['feat_eyebrow'])}"><div class="sl-track">{''.join(feats)}</div></div>
 <div class="slider-ctrl">
 <button type="button" class="sl-btn sl-prev" aria-label="{'Caso precedente' if lang == 'it' else 'Previous case'}"><span aria-hidden="true">←</span></button>

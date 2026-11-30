@@ -517,3 +517,15 @@ html.js .sl-track .feat.reveal{opacity:1;transform:none}
 .node.t-siti .node-ico{box-shadow:0 0 0 2px #7C97FF}.node.t-app .node-ico{box-shadow:0 0 0 2px #3DBE7A}
 .node.t-giochi .node-ico{box-shadow:0 0 0 2px #FF8A5B}.node.t-tool .node-ico{box-shadow:0 0 0 2px #9B7BFF}
 .node.t-siti,.node.t-app,.node.t-giochi,.node.t-tool{background-color:#fff}
+/* anteprima della mappa su touch e schermi piccoli: al centro, sopra la mappa velata */
+@media (hover:none),(max-width:760px){
+  .map-pv,.map-pv.left{left:50%;right:auto;top:50%;bottom:auto;margin:0;translate:-50% -50%;width:min(92vw,440px);max-height:82vh;
+    flex-direction:column;border-radius:20px;box-shadow:0 0 0 100vmax rgba(21,23,28,.45),0 30px 60px -20px rgba(21,23,28,.5)}
+  .map-pv .pv-media{flex:none;aspect-ratio:16/9;min-height:0}
+  .map-pv .pv-text{padding:14px 16px 16px;gap:6px;overflow:auto}
+  .map-pv .pv-t{font-size:20px}.map-pv .pv-cat{font-size:11px}
+  .map-pv .pv-d{font-size:14px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  .map-pv .pv-s{display:none}
+  .map-pv .pv-open{min-height:42px}
+  .map-pv .pv-x{display:flex;position:absolute;top:8px;right:8px;z-index:2;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:var(--ink);font:600 22px/1 Inter,sans-serif;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px -4px rgba(0,0,0,.4)}
+}
