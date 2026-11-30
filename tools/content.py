@@ -7,15 +7,17 @@ GITHUB = "https://github.com/Cartesio89"
 GH = "https://github.com/Cartesio89/"
 
 CATS = {
-    "it": {"feat": "In evidenza", "all": "Tutti", "siti": "Siti", "app": "App", "giochi": "Giochi", "tool": "Estensioni e tool"},
-    "en": {"feat": "Featured", "all": "All", "siti": "Websites", "app": "Apps", "giochi": "Games", "tool": "Extensions & tools"},
+    "it": {"feat": "In evidenza", "all": "Tutti", "siti": "Siti", "app": "App", "giochi": "Giochi", "tool": "Estensioni e tool", "marketing": "Marketing"},
+    "en": {"feat": "Featured", "all": "All", "siti": "Websites", "app": "Apps", "giochi": "Games", "tool": "Extensions & tools", "marketing": "Marketing"},
 }
 # ordine delle categorie nel menu Progetti e nella mappa
-CAT_ORDER = ["siti", "app", "giochi", "tool"]
+CAT_ORDER = ["siti", "app", "giochi", "tool", "marketing"]
+# progetti collegati anche a un'altra categoria (doppio percorso nella mappa e nei filtri)
+ALSO = {"Il Capodanno di Nainggolan": ["giochi"]}
 
 # (categoria, url o None, stack, in evidenza per: "c"=cliente "r"=recruiter, {it: (titolo, descrizione, stato, cta), en: (...)})
 PROJECTS = [
-    ("app", "https://ilcapodannodinainggolan.com/?guest&lang={lang}", "Supabase · GitHub Pages · PWA", "crt", {
+    ("siti", "https://ilcapodannodinainggolan.com/?guest&lang={lang}", "Supabase · GitHub Pages · PWA", "crt", {
         "it": ("Il Capodanno di Nainggolan", "Web app full-stack per una lega di calcio amatoriale (circa 60 giocatori): classifiche, voti reciproci, statistiche e fantacalcio interno. Ruoli presidente, giocatore e ospite.", "In uso", "Entra come ospite"),
         "en": ("Il Capodanno di Nainggolan", "Full-stack web app for an amateur football league (about 60 players): standings, peer ratings, stats and an in-house fantasy league. President, player and guest roles.", "Live", "Enter as guest")}),
     ("siti", "https://holidayhouse-terrazzagalba.com/", "HTML/CSS/JS · Netlify · JSON-LD", "crt", {
@@ -30,31 +32,31 @@ PROJECTS = [
     ("tool", "https://cartesio89.github.io/traq-av/", "Audit framework · GEO", "cr", {
         "it": ("TRAQ+AV", "Audit SEO e GEO in cinque pilastri (Trust, Relevancy, Access, Quality, AI Visibility) con punteggio pesato e metriche su AI Overview, ChatGPT e Perplexity.", "In sviluppo", "Apri"),
         "en": ("TRAQ+AV", "SEO and GEO audit across five pillars (Trust, Relevancy, Access, Quality, AI Visibility) with a weighted score and metrics on AI Overviews, ChatGPT and Perplexity.", "In development", "Open")}),
-    ("app", GH + "Agent-patterns-pubblicazione-automatica", "Python · Claude API", "crt", {
+    ("app", GH + "Agent-patterns-pubblicazione-automatica", "Python · Claude API", "ct", {
         "it": ("Agente personal branding", "Raccoglie news tech da YouTube e prepara post per LinkedIn, Instagram, TikTok e newsletter, con approvazione umana prima della pubblicazione.", "In sviluppo", "Vedi il codice"),
         "en": ("Personal branding agent", "Collects tech news from YouTube and drafts posts for LinkedIn, Instagram, TikTok and a newsletter, with human approval before publishing.", "In development", "See the code")}),
-    ("app", None, "Python · RAG · VPS · Telegram", "rt", {
+    ("app", None, "Python · RAG · VPS · Telegram", "t", {
         "it": ("AI Clone", "Clone conversazionale e agente autonomo su VPS: budget giornaliero, kill switch e approvazione umana via Telegram per ogni azione sensibile.", "In sviluppo", ""),
         "en": ("AI Clone", "Conversational clone and autonomous agent on a VPS: daily budget, kill switch and human approval via Telegram for every sensitive action.", "In development", "")}),
-    ("app", None, "Voiceflow · Claude API", "r", {
+    ("app", None, "Voiceflow · Claude API", "t", {
         "it": ("Assistente personale Voiceflow", "Assistente conversazionale evoluto da un custom GPT, con test utenti, GDPR e ipotesi di prezzo.", "Prototipo", ""),
         "en": ("Voiceflow personal assistant", "Conversational assistant evolved from a custom GPT, with user tests, GDPR and pricing hypotheses.", "Prototype", "")}),
-    ("app", "https://cartesio89.github.io/Moneymanager-demo/", "IndexedDB · Supabase RLS", "ct", {
+    ("app", "https://cartesio89.github.io/Moneymanager-demo/", "IndexedDB · Supabase RLS", "crt", {
         "it": ("Money Track", "Gestione delle spese personali arrivata alla versione 6.3: archivio locale e sincronizzazione cloud con sicurezza a livello di riga.", "Demo ospite", "Prova la demo"),
         "en": ("Money Track", "Personal finance tracker now at version 6.3: local storage and cloud sync with row-level security.", "Public demo", "Try the demo")}),
     ("app", "https://cartesio89.github.io/documenti-casa-demo/", "PWA · Service Worker", "ct", {
         "it": ("Doc manager", "Bollette, rate, multe, garanzie e lavori di casa in un archivio con scadenze: funziona offline, si installa sul telefono. Demo con dati fittizi.", "Demo ospite", "Prova la demo"),
         "en": ("Doc manager", "Bills, instalments, fines, warranties and home works in one archive with due dates: works offline, installs on the phone. Demo with fictional data.", "Demo", "Try the demo")}),
-    ("app", "https://cartesio89.github.io/lista-personale-demo/", "PWA · GitHub API", "t", {
+    ("app", "https://cartesio89.github.io/lista-personale-demo/", "PWA · GitHub API", "rt", {
         "it": ("To do list app", "Attività, scadenze, viaggi e collezioni in un'unica app installabile sul telefono: codice pubblico, dati in un repository privato, costo zero.", "Demo ospite", "Prova la demo"),
         "en": ("To do list app", "Tasks, deadlines, trips and collections in one app installable on the phone: public code, data in a private repository, zero cost.", "Public demo", "Try the demo")}),
-    ("tool", "https://image-resizer-mrmarteeno.netlify.app/", "React · Tailwind · Canvas", "ct", {
+    ("tool", "https://image-resizer-mrmarteeno.netlify.app/", "React · Tailwind · Canvas", "crt", {
         "it": ("Image Resizer", "Adatta i creativi ai formati delle piattaforme sotto i 500 KB, tutto nel browser.", "Online", "Apri"),
         "en": ("Image Resizer", "Fits creatives to platform formats under 500 KB, entirely in the browser.", "Live", "Open")}),
     ("tool", "https://cartesio89.github.io/qr-generator/", "HTML/JS", "ct", {
         "it": ("QR Code Generator", "Genera QR code per link, testo e contatti con un'icona personalizzata al centro, tutto nel browser.", "Online", "Apri"),
         "en": ("QR Code Generator", "Generates QR codes for links, text and contacts with a custom icon in the centre, entirely in the browser.", "Live", "Open")}),
-    ("giochi", "https://cartesio89.github.io/curva-del-faro/", "Three.js · Supabase", "rt", {
+    ("giochi", "https://cartesio89.github.io/curva-del-faro/", "Three.js · Supabase", "crt", {
         "it": ("Curva del Faro", "Gioco di guida 3D nel browser: strada infinita, auto sbloccabili, classifica per pista.", "Giocabile", "Gioca"),
         "en": ("Curva del Faro", "3D browser driving game: endless road, unlockable cars, per-track leaderboard.", "Playable", "Play")}),
     ("giochi", "https://cartesio89.github.io/re-della-gabbia/", "Three.js · Supabase", "t", {
@@ -66,16 +68,16 @@ PROJECTS = [
     ("giochi", "https://claude.ai/artifact/44UiFELieP9mqxebfAVstt", "Gioco di carte · test digitale", "t", {
         "it": ("Exfil Point", "Gioco di carte cooperativo da 2-5 giocatori: soldati in fuga verso il punto di estrazione, storie sempre diverse. Versione digitale per testarlo prima del tavolo; richiede login Claude.", "Prototipo", "Prova il test digitale"),
         "en": ("Exfil Point", "Cooperative card game for 2-5 players: soldiers racing to the extraction point, a different story every time. Digital version to playtest it before the table; requires a Claude login.", "Prototype", "Try the digital test")}),
-    ("giochi", "https://claude.ai/artifact/QTwJ6WgowaGo53vMKhziYW", "Claude artifact", "t", {
-        "it": ("Tamagotchi", "Pet game con un dinosauro da accudire, rifinito in più versioni. Richiede login Claude.", "Prototipo", "Gioca"),
-        "en": ("Tamagotchi", "Pet game with a dinosaur to look after, refined over several versions. Requires a Claude login.", "Prototype", "Play")}),
+    ("giochi", "https://cartesio89.github.io/rexy-dinosauro/", "HTML/JS · GitHub Pages", "t", {
+        "it": ("Tamagotchi", "Rexy, un dinosauro da accudire: fame, gioia, energia, igiene e studio, tre minigiochi, negozio, traguardi e classifica mondiale con accesso tramite nome e PIN.", "Online", "Gioca"),
+        "en": ("Tamagotchi", "Rexy, a dinosaur to look after: hunger, joy, energy, hygiene and study, three mini-games, a shop, achievements and a world leaderboard with name-and-PIN login.", "Live", "Play")}),
     ("tool", GH + "robot-car-pad", "Arduino · Web Bluetooth", "t", {
         "it": ("Robot Car Pad", "Telecomando web via Bluetooth per un robot Arduino: joystick, radar a ultrasuoni e nove modalità, tra cui evita ostacoli, segui la linea e parcheggio.", "Funzionante", "Vedi il codice"),
         "en": ("Robot Car Pad", "Web remote over Bluetooth for an Arduino robot: joystick, ultrasonic radar and nine modes, including obstacle avoidance, line following and parking.", "Working", "See the code")}),
-    ("siti", "https://cartesio89.github.io/piani-comunicazione/patarock/", "Social campaign · PDF · 21 slides", "r", {
+    ("marketing", "https://cartesio89.github.io/piani-comunicazione/patarock/", "Social campaign · PDF · 21 slides", "cr", {
         "it": ("Patarock: campagna Marketing", "Proposta di campagna social per la Gen Z (Skuola.net per Patarock): obiettivi, KPI, due concept, social menu, timeline organica e paid, budget. Esercizio personale.", "Online", "Apri"),
         "en": ("Patarock: marketing campaign", "Gen Z social campaign proposal (Skuola.net for Patarock): objectives, KPIs, two concepts, social menu, organic and paid timeline, budget. Personal exercise.", "Live", "Open")}),
-    ("siti", "https://cartesio89.github.io/piani-comunicazione/slamp/", "Communication plan · PDF · 17 slides", "r", {
+    ("marketing", "https://cartesio89.github.io/piani-comunicazione/slamp/", "Communication plan · PDF · 17 slides", "cr", {
         "it": ("Slamp: proposta Marketing & communication", "Piano di comunicazione per la collezione Fiorella: prodotto e competitor, SWOT, target e personas, strategia online e offline, calendario editoriale, KPI e budget. Esercizio personale.", "Online", "Apri"),
         "en": ("Slamp: marketing & communication proposal", "Communication plan for the Fiorella collection: product and competitors, SWOT, target and personas, online and offline strategy, editorial calendar, KPIs and budget. Personal exercise.", "Live", "Open")}),
 ]

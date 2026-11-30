@@ -6,7 +6,7 @@ import html, json, os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from content import (SITE, EMAIL, LINKEDIN, GITHUB, CATS, PROJECTS, EXPERIENCE, EDUCATION, T,  # noqa: E402
-                     TAGS, TERMINAL, FEATURED, LABELS, CREDS, CREDS_EN, STEPS, FAQ, CAT_ORDER, MEDIA, VERTICAL)
+                     TAGS, TERMINAL, FEATURED, LABELS, CREDS, CREDS_EN, STEPS, FAQ, CAT_ORDER, ALSO, MEDIA, VERTICAL)
 import legal  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -55,6 +55,7 @@ ICONS = {
     "siti": '<circle cx="16" cy="16" r="11"/><path d="M5 16h22M16 5c4 4 4 18 0 22M16 5c-4 4-4 18 0 22"/>',
     "tool": '<path d="M19 4a6 6 0 0 0-6 8l-8 8 4 4 8-8a6 6 0 0 0 8-6l-4 4-4-1-1-4z"/>',
     "giochi": '<rect x="4" y="10" width="24" height="13" rx="6"/><path d="M10 14v5M7.5 16.5h5"/><circle cx="21" cy="15" r="1"/><circle cx="23" cy="18" r="1"/>',
+    "marketing": '<path d="M5 13v6h4l10 5V8L9 13z"/><path d="M23 12a5 5 0 0 1 0 8"/><path d="M10 19l2 7h3l-1.5-7"/>',
 }
 
 
@@ -152,7 +153,7 @@ def mega_menu(lang):
     for c in CAT_ORDER:
         items = []
         for i, (cc, url, stack, feat, tx) in enumerate(PROJECTS):
-            if cc != c:
+            if cc != c and c not in ALSO.get(tx["it"][0], []):
                 continue
             title, desc, status, cta = tx[lang]
             u = (url or "").replace("{lang}", lang)
@@ -185,9 +186,23 @@ def preview_panel(lang, cls):
 
 def map_section(lang):
     L = LABELS[lang]
-    hubs = "".join(
-        f'<div class="hub t-{c}" data-hub="{c}"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICONS[c]}</svg><span class="hub-l">{e(CATS[lang][c])}</span><span class="hub-s" aria-hidden="true">{e(SHORT[lang].get(c, CATS[lang][c]))}</span></div>'
-        for c in CAT_ORDER)
+    def hub(c):
+        inner = f'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICONS[c]}</svg><span class="hub-l">{e(CATS[lang][c])}</span><span class="hub-s" aria-hidden="true">{e(SHORT[lang].get(c, CATS[lang][c]))}</span>'
+        if c != "giochi":
+            return f'<div class="hub t-{c}" data-hub="{c}">{inner}</div>'
+        # su mobile i giochi stanno in un elenco che si apre dal bottone
+        n = sum(1 for p in PROJECTS if p[0] == "giochi")
+        return f'<button type="button" class="hub hub-btn t-{c}" data-hub="{c}" aria-expanded="false" aria-controls="games-pop">{inner}<span class="hub-n">{n}</span><span class="hub-car" aria-hidden="true">▾</span></button>'
+    hubs = "".join(hub(c) for c in CAT_ORDER)
+    games = []
+    for i, (c, url, stack, feat, tx) in enumerate(PROJECTS):
+        if c != "giochi":
+            continue
+        u = (url or "").replace("{lang}", lang)
+        m = MEDIA.get(tx["it"][0])
+        img = f'<img src="/media/{m}/thumb.webp" alt="" loading="lazy" width="32" height="32">' if m else ""
+        games.append(f'<li><a class="gp-item pv-item" data-p="{i}" data-feat="{feat}" href="{e(u)}" target="_blank" rel="noopener"><span class="gp-ico">{img}</span><span>{e(tx[lang][0])}</span></a></li>')
+    games_pop = f'<div class="games-pop" id="games-pop" hidden><ul>{"".join(games)}</ul></div>'
     nodes = []
     for i, (c, url, stack, feat, tx) in enumerate(PROJECTS):
         title = tx[lang][0]
@@ -195,7 +210,7 @@ def map_section(lang):
         m = MEDIA.get(tx["it"][0])
         img = f'<img src="/media/{m}/thumb.webp" alt="" loading="lazy" width="40" height="40">' if m else f'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICONS[c]}</svg>'
         attrs = f'href="{e(u)}" target="_blank" rel="noopener"' if u else 'href="#" aria-disabled="true"'
-        nodes.append(f'<a class="node pv-item t-{c}" data-p="{i}" data-cat="{c}" data-feat="{feat}" {attrs}><span class="node-ico">{img}</span><span class="node-t">{e(title)}</span></a>')
+        nodes.append(f'<a class="node pv-item t-{c}" data-p="{i}" data-cat="{c}" data-also="{' '.join(ALSO.get(tx['it'][0], []))}" data-feat="{feat}" {attrs}><span class="node-ico">{img}</span><span class="node-t">{e(title)}</span></a>')
     nb = PAGES["news"][lang]
     return f"""<section class="mapview" id="mappa" aria-labelledby="map-h">
 <div class="wrap map-head">
@@ -208,6 +223,7 @@ def map_section(lang):
 <a class="me-node mxbg" href="{T[lang]['cv']}">{RAIN}<picture><source srcset="/assets/martino.webp" type="image/webp"><img src="/assets/martino.jpg" alt="" width="84" height="84"></picture><span>Martino Cicerani</span><small>{e(ROLE[lang])}</small></a>
 {hubs}
 {''.join(nodes)}
+{games_pop}
 </div>
 </div>
 {preview_panel(lang, 'map-pv')}
@@ -328,7 +344,7 @@ def home(lang):
         if url:
             u = url.replace("{lang}", lang)
             link = f'<a class="card-link" href="{e(u)}" target="_blank" rel="noopener">{e(cta)} <span aria-hidden="true">→</span></a>'
-        cards.append(f"""<article class="card" data-cat="{c}" data-feat="{feat}">
+        cards.append(f"""<article class="card" data-cat="{' '.join([c] + ALSO.get(tx['it'][0], []))}" data-feat="{feat}">
 <div class="thumb t-{c}">{thumb_img(tx)}<span class="thumb-l">{e(cats[c])}</span><span class="pill">{e(status)}</span><svg class="thumb-ico" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICONS[c]}</svg></div>
 <div class="card-body">
 <h3>{e(title)}</h3>
