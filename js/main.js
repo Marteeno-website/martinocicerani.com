@@ -243,7 +243,7 @@
     var sl = $('.slider'); if (!sl) return { build: function () {} };
     var view = $('.sl-view', sl), track = $('.sl-track', sl), dotsBox = $('.sl-dots', sl), countEl = $('.sl-count', sl), playBtn = $('.sl-play', sl);
     var slides = $$('.feat', track), n = slides.length, idx = 0, timer = null, resumeT = null, settleT = null;
-    var hold = false, inView = false, userPaused = REDUCE, DELAY = parseInt(sl.getAttribute('data-autoplay'), 10) || 5500;
+    var hold = false, inView = false, userPaused = false, progUntil = 0, DELAY = parseInt(sl.getAttribute('data-autoplay'), 10) || 4000;
     if (n < 2) { $('.slider-ctrl', sl).hidden = true; return { build: function () {} }; }
     // copia della prima slide in coda: dall'ultima si scorre in avanti e si torna al primo senza salto visibile
     var clone = slides[0].cloneNode(true);
@@ -255,7 +255,7 @@
     slides.forEach(function (f, k) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'sl-dot';
       b.setAttribute('aria-label', (EN ? 'Project ' : 'Progetto ') + (k + 1));
-      b.addEventListener('click', function () { nudge(); goTo(k, true); });
+      b.addEventListener('click', function () { goTo(k, true); schedule(); });
       dotsBox.appendChild(b);
     });
     var dots = $$('.sl-dot', dotsBox);
@@ -265,6 +265,7 @@
       requestAnimationFrame(function () { view.style.scrollSnapType = ''; });
     }
     function goTo(k, smooth) {
+      progUntil = Date.now() + 1000; // scorrimento nostro, non dell'utente
       if (smooth && !REDUCE && view.scrollTo) view.scrollTo({ left: k * w(), behavior: 'smooth' });
       else jump(k >= n ? 0 : k);
     }
@@ -287,23 +288,26 @@
       if (k !== idx || !slides[k].classList.contains('on')) mark(k);
     }
     view.addEventListener('scroll', function () { clearTimeout(settleT); settleT = setTimeout(settle, 110); }, { passive: true });
+    // gira sempre da solo ogni 4 secondi, anche fuori schermo; si ferma solo col tasto pausa
+    // (o mentre il dito è sullo slider), e quando la pagina è in un'altra scheda o nella vista mappa
     function schedule() {
       clearTimeout(timer);
-      if (userPaused || hold || !inView || document.hidden || root.getAttribute('data-layout') === 'map') return;
-      timer = setTimeout(function () { goTo(idx + 1, true); schedule(); }, DELAY);
+      if (userPaused || document.hidden || root.getAttribute('data-layout') === 'map') return;
+      timer = setTimeout(function () {
+        if (hold || !view.clientWidth) return schedule();
+        goTo(idx + 1, true); schedule();
+      }, DELAY);
     }
-    function nudge() { // dopo un'interazione si ferma un attimo, poi riparte da solo
-      hold = true; clearTimeout(timer); clearTimeout(resumeT);
-      resumeT = setTimeout(function () { hold = false; schedule(); }, 8000);
-    }
-    ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) { view.addEventListener(ev, nudge, { passive: true }); });
-    view.addEventListener('wheel', function (e) { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) nudge(); }, { passive: true });
+    // swipe dell'utente: il conteggio dei 4 secondi riparte da quando ha finito
+    view.addEventListener('scroll', function () { if (Date.now() > progUntil) schedule(); }, { passive: true });
+    view.addEventListener('touchstart', function () { hold = true; }, { passive: true });
+    ['touchend', 'touchcancel'].forEach(function (ev) { view.addEventListener(ev, function () { hold = false; schedule(); }, { passive: true }); });
     view.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowRight') { e.preventDefault(); goTo(idx + 1, true); }
       if (e.key === 'ArrowLeft') { e.preventDefault(); if (idx === 0) jump(n); goTo((idx + n - 1) % n, true); }
     });
-    $('.sl-prev', sl).addEventListener('click', function () { nudge(); if (idx === 0) { jump(n); requestAnimationFrame(function () { goTo(n - 1, true); }); } else goTo(idx - 1, true); });
-    $('.sl-next', sl).addEventListener('click', function () { nudge(); goTo(idx + 1, true); });
+    $('.sl-prev', sl).addEventListener('click', function () { schedule(); if (idx === 0) { jump(n); requestAnimationFrame(function () { goTo(n - 1, true); }); } else goTo(idx - 1, true); });
+    $('.sl-next', sl).addEventListener('click', function () { goTo(idx + 1, true); schedule(); });
     function setPlay(p) {
       userPaused = !p; playBtn.setAttribute('aria-pressed', p ? 'true' : 'false');
       playBtn.setAttribute('aria-label', playBtn.getAttribute(p ? 'data-l-pause' : 'data-l-play'));
@@ -315,11 +319,11 @@
       new IntersectionObserver(function (en) {
         inView = en[0].isIntersecting;
         if (inView) playVideo($('video', slides[idx])); else pauseVideo($('video', slides[idx]));
-        schedule();
       }, { threshold: 0.2 }).observe(sl);
     } else { inView = true; }
     document.addEventListener('visibilitychange', schedule);
-    var rT; window.addEventListener('resize', function () { clearTimeout(rT); rT = setTimeout(function () { jump(idx); }, 120); });
+    // su mobile la barra dell'indirizzo cambia l'altezza mentre si scorre: si riallinea solo se cambia la larghezza
+    var rT, lastW = window.innerWidth; window.addEventListener('resize', function () { if (window.innerWidth === lastW) return; lastW = window.innerWidth; clearTimeout(rT); rT = setTimeout(function () { jump(idx); }, 120); });
     mark(0); setPlay(!userPaused);
     return { build: function () { jump(idx); schedule(); } };
   })();
