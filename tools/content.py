@@ -279,6 +279,7 @@ FEATURED = [
  ("Terrazza Galba", "Una casa vacanze che si trova su Google.", "A holiday home people can find on Google."),
  ("Guida ospiti Terrazza Galba", "La guida della casa, in tasca agli ospiti.", "The house guide, in the guests' pocket."),
  ("TRAQ+AV", "SEO per i motori di risposta AI.", "SEO for AI answer engines."),
+ ("Job Application Assistant", "Candidature su misura, in serie.", "Tailored applications, at scale."),
  ("Curva del Faro", "Un gioco di guida 3D, nel browser.", "A 3D driving game, in the browser."),
  ("Money Track", "Le spese personali, sotto controllo.", "Personal spending, under control."),
  ("To do list app", "Attività, viaggi e collezioni in un'app sola.", "Tasks, trips and collections in one app."),
