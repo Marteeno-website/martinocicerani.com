@@ -559,3 +559,4 @@ html.js .sl-track .feat.reveal{opacity:1;transform:none}
 html[data-view="c"] .gs-item:not([data-feat*="c"]),html[data-view="r"] .gs-item:not([data-feat*="r"]){opacity:.45}
 .gp-item>span:last-child{flex:1;text-align:left}
 .gs-track.end{-webkit-mask-image:none;mask-image:none}
+.gs-item{min-width:0;max-width:var(--gw);overflow:hidden}
