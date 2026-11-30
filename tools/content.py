@@ -45,9 +45,9 @@ PROJECTS = [
     ("app", "https://cartesio89.github.io/documenti-casa-demo/", "PWA · Service Worker", "ct", {
         "it": ("Doc manager", "Bollette, rate, multe, garanzie e lavori di casa in un archivio con scadenze: funziona offline, si installa sul telefono. Demo con dati fittizi.", "Demo ospite", "Prova la demo"),
         "en": ("Doc manager", "Bills, instalments, fines, warranties and home works in one archive with due dates: works offline, installs on the phone. Demo with fictional data.", "Demo", "Try the demo")}),
-    ("app", GH + "lista-personale", "PWA · GitHub API", "t", {
-        "it": ("To do list app", "Attività, scadenze, viaggi e collezioni in un'unica app installabile sul telefono: codice pubblico, dati in un repository privato, costo zero.", "In uso", "Vedi il codice"),
-        "en": ("To do list app", "Tasks, deadlines, trips and collections in one app installable on the phone: public code, data in a private repository, zero cost.", "In use", "See the code")}),
+    ("app", "https://cartesio89.github.io/lista-personale-demo/", "PWA · GitHub API", "t", {
+        "it": ("To do list app", "Attività, scadenze, viaggi e collezioni in un'unica app installabile sul telefono: codice pubblico, dati in un repository privato, costo zero.", "Demo ospite", "Prova la demo"),
+        "en": ("To do list app", "Tasks, deadlines, trips and collections in one app installable on the phone: public code, data in a private repository, zero cost.", "Public demo", "Try the demo")}),
     ("tool", "https://image-resizer-mrmarteeno.netlify.app/", "React · Tailwind · Canvas", "ct", {
         "it": ("Image Resizer", "Adatta i creativi ai formati delle piattaforme sotto i 500 KB, tutto nel browser.", "Online", "Apri"),
         "en": ("Image Resizer", "Fits creatives to platform formats under 500 KB, entirely in the browser.", "Live", "Open")}),
