@@ -560,3 +560,9 @@ html[data-view="c"] .gs-item:not([data-feat*="c"]),html[data-view="r"] .gs-item:
 .gp-item>span:last-child{flex:1;text-align:left}
 .gs-track.end{-webkit-mask-image:none;mask-image:none}
 .gs-item{min-width:0;max-width:var(--gw);overflow:hidden}
+/* anteprime video: si scaricano solo su richiesta (passaggio del mouse o tasto ▶) */
+.vid{position:relative}
+.vid-play{position:absolute;left:12px;bottom:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(21,23,28,.72);color:#fff;font:600 15px/1 Inter,sans-serif;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 16px -6px rgba(0,0,0,.5);transition:transform .2s,background .2s}
+.vid-play:hover,.vid-play:focus-visible{background:var(--accent);transform:scale(1.06)}
+.vid-vert .vid-play{left:50%;margin-left:-22px}

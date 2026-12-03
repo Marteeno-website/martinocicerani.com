@@ -280,8 +280,11 @@ def feat_media(title, kind, mocks, lang):
     if not m:
         return mocks[kind]
     vert = " vid-vert" if m in VERTICAL else ""
+    # il video si scarica solo se lo chiedi: passaggio del mouse (desktop) o tasto ▶ (sempre)
+    lbl = "Guarda l'anteprima" if lang == "it" else "Watch the preview"
     return (f'<div class="vid{vert}"><video muted loop playsinline preload="none" data-poster="/media/{m}/poster.webp" '
-            f'data-src="/media/{m}/preview.mp4" aria-hidden="true"></video></div>')
+            f'data-src="/media/{m}/preview.mp4" aria-hidden="true"></video>'
+            f'<button type="button" class="vid-play" aria-label="{lbl}" aria-pressed="false"><span aria-hidden="true">▶</span></button></div>')
 
 
 def home(lang):

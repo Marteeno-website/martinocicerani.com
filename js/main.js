@@ -259,6 +259,17 @@
       dotsBox.appendChild(b);
     });
     var dots = $$('.sl-dot', dotsBox);
+    function setBtn(f, on) { var b = $('.vid-play', f); if (b) { b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.firstElementChild.textContent = on ? '❚❚' : '▶'; } }
+    function stopVid(f) { var v = $('video', f); if (v && !v.paused) v.pause(); setBtn(f, false); }
+    function startVid(f) { var v = $('video', f); if (!v) return; if (!v.getAttribute('src')) v.src = v.getAttribute('data-src'); var p = v.play(); if (p && p.catch) p.catch(function () {}); setBtn(f, true); }
+    slides.forEach(function (f) {
+      var vis = $('.feat-visual', f), b = $('.vid-play', f); if (!b) return;
+      b.addEventListener('click', function () { var v = $('video', f); if (v.paused) startVid(f); else { stopVid(f); schedule(); } });
+      if (HOVER) {
+        vis.addEventListener('mouseenter', function () { startVid(f); });
+        vis.addEventListener('mouseleave', function () { stopVid(f); schedule(); });
+      }
+    });
     function w() { return view.clientWidth || 1; }
     function jump(k) { // spostamento istantaneo, senza animazione né aggancio
       view.style.scrollSnapType = 'none'; view.scrollLeft = k * w();
@@ -279,8 +290,7 @@
       idx = k; posters(k);
       dots.forEach(function (d, j) { d.setAttribute('aria-current', j === k ? 'true' : 'false'); });
       if (countEl) countEl.textContent = pad(k + 1) + ' / ' + pad(n);
-      slides.forEach(function (f, j) { f.classList.toggle('on', j === k); if (j !== k) pauseVideo($('video', f)); });
-      if (inView) playVideo($('video', slides[k]));
+      slides.forEach(function (f, j) { f.classList.toggle('on', j === k); if (j !== k) stopVid(f); });
     }
     function settle() {
       var k = Math.round(view.scrollLeft / w());
@@ -294,7 +304,8 @@
       clearTimeout(timer);
       if (userPaused || document.hidden || root.getAttribute('data-layout') === 'map') return;
       timer = setTimeout(function () {
-        if (hold || !view.clientWidth) return schedule();
+        var cv = $('video', slides[idx]);
+        if (hold || !view.clientWidth || (cv && !cv.paused)) return schedule(); // mentre guardi l'anteprima aspetta
         goTo(idx + 1, true); schedule();
       }, DELAY);
     }
@@ -318,7 +329,7 @@
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (en) {
         inView = en[0].isIntersecting;
-        if (inView) playVideo($('video', slides[idx])); else pauseVideo($('video', slides[idx]));
+        if (!inView) stopVid(slides[idx]);
       }, { threshold: 0.2 }).observe(sl);
     } else { inView = true; }
     document.addEventListener('visibilitychange', schedule);
