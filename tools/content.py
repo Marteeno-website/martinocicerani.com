@@ -132,8 +132,8 @@ T = {
    "r": ("Digital Consultant · Marketing · AI", "Digital Consultant che costruisce strumenti con l'AI.",
          "Digital Consultant in UM Italia, prima in Mediacom e Wavemaker: strategia, media planning, SEO e reporting. In parallelo sviluppo web app e automazioni guidando modelli IA end-to-end.",
          ("/cv/", "Vedi il CV"), ("#progetti", "Vedi i progetti")),
-   "t": ("Sistemi AI · Web app · Giochi · Marketing", "Costruisco software che lavora mentre tu fai altro.",
-         "Sono Martino Cicerani, lavoro nel digital marketing. Parto da un problema reale e costruisco lo strumento che serve, guidando lo sviluppo con l'AI: dall'app per una lega di 60 giocatori ai giochi 3D nel browser.",
+   "t": ("Sistemi AI · Web app · Giochi · Marketing", "Consulenza per campagne marketing, costruzione di siti, app e applicativi software, tutto in un unico posto.",
+         "Sono Martino Cicerani e lavoro nel digital marketing. Mi piace partire da problemi reali o idee originali e trovare soluzioni concrete, dirette e funzionanti.",
          ("#progetti", "Vedi i progetti"), ("#contatti", "Scrivimi")),
   },
   "stats": [("21", "progetti in portfolio"), ("10+", "anni nel digital marketing"), ("60", "utenti reali sull'app calcetto")],
@@ -204,8 +204,8 @@ T = {
    "r": ("Digital Consultant · Marketing · AI", "A Digital Consultant who builds tools with AI.",
          "Digital Consultant at UM Italia, previously Mediacom and Wavemaker: strategy, media planning, SEO and reporting. Alongside, I build web apps and automation by guiding AI models end-to-end.",
          ("/en/cv/", "See my CV"), ("#progetti", "See projects")),
-   "t": ("AI systems · Web apps · Games · Marketing", "I build software that works while you do something else.",
-         "I'm Martino Cicerani and I work in digital marketing. I start from a real problem and build the tool it needs, guiding development with AI: from an app for a 60-player league to 3D browser games.",
+   "t": ("AI systems · Web apps · Games · Marketing", "Marketing campaign consulting, websites, apps and software tools, all in one place.",
+         "I'm Martino Cicerani and I work in digital marketing. I like to start from real problems or original ideas and find solutions that are concrete, direct and working.",
          ("#progetti", "See projects"), ("#contatti", "Write to me")),
   },
   "stats": [("21", "projects in the portfolio"), ("10+", "years in digital marketing"), ("60", "real users on the football app")],
@@ -305,8 +305,8 @@ LABELS = {
         "faq_eyebrow": "FAQ", "faq_h": "Before you write"},
 }
 
-CREDS = ["UM Italia", "Mediacom", "Wavemaker", "Sony PlayStation (cliente)", "Sapienza", "24Ore Business School"]
-CREDS_EN = ["UM Italia", "Mediacom", "Wavemaker", "Sony PlayStation (client)", "Sapienza", "24Ore Business School"]
+CREDS = ["UM Italia", "Mediacom", "Wavemaker", "consulenza per brand come: Sony PlayStation, Honda, Levi’s, J&J Acuvue"]
+CREDS_EN = ["UM Italia", "Mediacom", "Wavemaker", "consulting for brands such as: Sony PlayStation, Honda, Levi’s, J&J Acuvue"]
 
 STEPS = {
  "it": [("Brief", "Mi racconti cosa ti serve: obiettivo, contenuti, esempi che ti piacciono. Una chiamata o una mail bastano."),
