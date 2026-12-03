@@ -10,12 +10,21 @@
     Referrer-Policy = "strict-origin-when-cross-origin"
     X-Frame-Options = "DENY"
 
-[[headers]]
-  for = "/data/*"
-  [headers.values]
-    Cache-Control = "no-cache"
 
 [[headers]]
   for = "/tools/*"
   [headers.values]
     X-Robots-Tag = "noindex"
+
+# le news si sono spostate su news.martinocicerani.com
+[[redirects]]
+  from = "/news/*"
+  to = "https://news.martinocicerani.com/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/en/news/*"
+  to = "https://news.martinocicerani.com/en/"
+  status = 301
+  force = true

@@ -19,8 +19,11 @@ PAGES = {
     "privacy": {"it": "/privacy/", "en": "/en/privacy/"},
     "cookie": {"it": "/cookie/", "en": "/en/cookies/"},
     "thanks": {"it": "/grazie/", "en": "/en/thanks/"},
-    "news": {"it": "/news/", "en": "/en/news/"},
 }
+# le news vivono su un sito a parte (GitHub Pages): pubblicarle non consuma crediti Netlify
+NEWS_SITE = "https://news.martinocicerani.com"
+NEWS_URL = {"it": NEWS_SITE + "/", "en": NEWS_SITE + "/en/"}
+FEED = NEWS_SITE + "/feed.json"
 NEWS = {"it": {"title": "News tech e AI — Martino Cicerani", "desc": "Le news su AI e strumenti digitali selezionate e commentate da Martino Cicerani, dalla più recente.",
                "h": "News", "p": "Notizie su AI e strumenti digitali, dalla più recente. Le pubblico qui e su LinkedIn.",
                "empty": "Le prime news arrivano a breve.", "read": "Leggi", "btn": "News"},
@@ -208,7 +211,7 @@ def map_section(lang):
         img = f'<img src="/media/{m}/thumb.webp" alt="" loading="lazy" width="40" height="40">' if m else f'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICONS[c]}</svg>'
         attrs = f'href="{e(u)}" target="_blank" rel="noopener"' if u else 'href="#" aria-disabled="true"'
         nodes.append(f'<a class="node pv-item t-{c}" data-p="{i}" data-cat="{c}" data-also="{' '.join(ALSO.get(tx['it'][0], []))}" data-feat="{feat}" {attrs}><span class="node-ico">{img}</span><span class="node-t">{e(title)}</span></a>')
-    nb = PAGES["news"][lang]
+    nb = NEWS_URL[lang]
     return f"""<section class="mapview" id="mappa" aria-labelledby="map-h">
 <div class="wrap map-head">
 <a class="news-btn" href="{nb}"><span class="nb-a nb-l" aria-hidden="true">›</span><span class="nb-t">NEWS</span><span class="nb-a nb-r" aria-hidden="true">‹</span></a>
@@ -383,7 +386,7 @@ def home(lang):
 <div class="glow" aria-hidden="true"></div>
 <div class="wrap hero">
 <div class="hero-text"><a class="me mxbg" href="{t['cv']}">{RAIN}<picture><source srcset="/assets/martino.webp" type="image/webp"><img class="avatar" src="/assets/martino.jpg" width="204" height="204" alt="{e(ALT[lang])}"></picture><div><strong>Martino Cicerani</strong><span>{e(ROLE[lang])}</span></div></a>{''.join(heroes)}</div>
-<div class="term news-box reveal"><div class="term-bar"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><a class="news-h" href="{PAGES['news'][lang]}">NEWS <span aria-hidden="true">→</span></a></div><div class="news-idle" aria-hidden="true">{terms}</div><ol class="news-list" data-lang="{lang}" data-src="/data/articoli.json" hidden></ol></div>
+<div class="term news-box reveal"><div class="term-bar"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><a class="news-h" href="{NEWS_URL[lang]}">NEWS <span aria-hidden="true">→</span></a></div><div class="news-idle" aria-hidden="true">{terms}</div><ol class="news-list" data-lang="{lang}" data-src="{FEED}" hidden></ol></div>
 </div>
 <div class="wrap stats">{stats}</div>
 <div class="wrap creds"><span>{e(L['creds'])}</span><ul>{creds}</ul></div>
@@ -464,8 +467,8 @@ def home(lang):
 <p class="eyebrow">{e(t['art_eyebrow'])}</p>
 <h2>{e(t['art_h'])}</h2>
 <p class="intro">{e(t['art_p'])}</p>
-<div class="articles" data-lang="{lang}" data-empty="{e(t['art_empty'])}" data-src="/data/articoli.json"></div>
-<p class="more"><a href="{PAGES['news'][lang]}">{'Tutte le news' if lang == 'it' else 'All news'} →</a></p>
+<div class="articles" data-lang="{lang}" data-empty="{e(t['art_empty'])}" data-src="{FEED}"></div>
+<p class="more"><a href="{NEWS_URL[lang]}">{'Tutte le news' if lang == 'it' else 'All news'} →</a></p>
 </div>
 </section>
 
@@ -569,7 +572,7 @@ def news_page(lang):
 <p class="eyebrow">martinocicerani.com</p>
 <h1 class="h1">{e(n['h'])}</h1>
 <p class="intro">{e(n['p'])}</p>
-<ol class="news-all" data-lang="{lang}" data-src="/data/articoli.json" data-empty="{e(n['empty'])}" data-read="{e(n['read'])}"></ol>
+<ol class="news-all" data-lang="{lang}" data-src="{FEED}" data-empty="{e(n['empty'])}" data-read="{e(n['read'])}"></ol>
 </main>
 {footer(lang)}
 <script src="/js/main.js" defer></script>
@@ -592,7 +595,7 @@ def thanks_page(lang):
 
 def sitemap():
     urls = []
-    for key in ("home", "cv", "news", "privacy", "cookie"):
+    for key in ("home", "cv", "privacy", "cookie"):
         alts = "".join(f'\n    <xhtml:link rel="alternate" hreflang="{l}" href="{SITE}{PAGES[key][l]}"/>' for l in ("it", "en"))
         for l in ("it", "en"):
             urls.append(f"  <url><loc>{SITE}{PAGES[key][l]}</loc>{alts}</url>")
@@ -616,6 +619,5 @@ if __name__ == "__main__":
         write(PAGES["privacy"][lang], legal_page(lang, "privacy", legal.PRIVACY))
         write(PAGES["cookie"][lang], legal_page(lang, "cookie", legal.COOKIE))
         write(PAGES["thanks"][lang], thanks_page(lang))
-        write(PAGES["news"][lang], news_page(lang))
     write("sitemap.xml", sitemap())
     print("ok")

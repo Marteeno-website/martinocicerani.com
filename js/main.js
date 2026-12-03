@@ -664,10 +664,11 @@
     gate.addEventListener('keydown', function (e) { if (e.key === 'Escape') { applyView('t', false); closeGate(); } });
   }
 
-  /* ---------- news e articoli (data/articoli.json, li aggiornerà l'agente) ---------- */
+  /* ---------- news e articoli (feed.json del sito news) ---------- */
   var newsP = null;
   function loadNews(lang) {
-    if (!newsP) newsP = fetch('/data/articoli.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; });
+    // le news arrivano dal sito news.martinocicerani.com (GitHub Pages); se non risponde, restano le righe del terminale
+    if (!newsP) newsP = fetch('https://news.martinocicerani.com/feed.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; });
     return newsP.then(function (items) {
       return (items || []).filter(function (a) { return a && a.title && (!a.lang || a.lang === lang); })
         .sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); });
